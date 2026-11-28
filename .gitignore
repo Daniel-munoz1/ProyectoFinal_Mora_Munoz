@@ -1,0 +1,7 @@
+*.cf
+*.o
+*.exe
+*.ghw
+*.gtkw
+*.vcd
+!monociclo_tb.vcd
