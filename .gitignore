@@ -5,3 +5,4 @@
 *.gtkw
 *.vcd
 !monociclo_tb.vcd
+!monociclo_definitivo.vcd
