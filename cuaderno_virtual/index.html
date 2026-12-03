@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Cuaderno virtual RISC-V · UTP</title><style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f4ed;
+      --surface: #ffffff;
+      --ink: #183431;
+      --muted: #667673;
+      --line: #dfe6df;
+      --forest: #163b38;
+      --forest-light: #e5efeb;
+      --coral: #d66b4d;
+      --coral-pale: #fff0e9;
+      --gold: #c99a3e;
+      --gold-pale: #fbf3df;
+      --blue: #5878a2;
+      --blue-pale: #eaf0f8;
+      --mint: #4f8f78;
+      --danger: #b54837;
+      --shadow: 0 14px 36px rgba(26, 55, 48, 0.07);
+      --font-body: "Atkinson Hyperlegible", Verdana, sans-serif;
+      --font-display: "Manrope", sans-serif;
+      --font-mono: "DM Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(22, 59, 56, 0.055) 0.7px, transparent 0.7px);
+      background-size: 14px 14px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 68px;
+      padding: 0 max(24px, calc((100vw - 1400px) / 2));
+      color: #fff;
+      background: var(--forest);
+      box-shadow: 0 5px 20px rgba(12, 40, 37, 0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 11px;
+      color: #ffd98b;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .brand-name { font-family: var(--font-display); font-size: 14px; font-weight: 800; line-height: 1.2; }
+    .brand-caption { margin-top: 3px; color: #c1d3ce; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; color: #d3dfdb; font-size: 12px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #8fd1a8; box-shadow: 0 0 0 4px rgba(143,209,168,.14); }
+    .page { width: min(1400px, 100%); margin: 0 auto; padding: 34px 28px 64px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 28px;
+      margin-bottom: 25px;
+      padding: 30px 34px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--forest);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      position: absolute;
+      top: -95px;
+      right: 17%;
+      width: 290px;
+      height: 290px;
+      border: 1px solid rgba(230, 199, 133, .2);
+      border-radius: 50%;
+      box-shadow: 0 0 0 30px rgba(230,199,133,.035), 0 0 0 65px rgba(230,199,133,.025);
+      content: "";
+      pointer-events: none;
+    }
+    .eyebrow { margin: 0 0 8px; color: #e9bd6c; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 760px; margin-bottom: 9px; font-family: var(--font-display); font-size: clamp(27px, 3vw, 39px); line-height: 1.13; }
+    .hero-copy { max-width: 690px; margin-bottom: 0; color: #c6d7d2; font-size: 14px; }
+    .hero-equation {
+      position: relative;
+      z-index: 1;
+      min-width: 185px;
+      padding: 14px 17px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 7px;
+      background: rgba(255,255,255,.06);
+      text-align: right;
+    }
+    .hero-equation strong { display: block; color: #f2d28f; font-family: var(--font-mono); font-size: 19px; font-weight: 500; }
+    .hero-equation span { color: #c5d5d0; font-size: 11px; }
+    .module-nav { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 22px; padding: 0 0 5px; scrollbar-width: thin; }
+    .module-nav a {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid #d8e0d9;
+      border-radius: 5px;
+      color: #49615b;
+      background: rgba(255,255,255,.76);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .module-nav a:hover { transform: translateY(-1px); color: #fff; background: var(--forest); }
+    .section-card {
+      margin-bottom: 19px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      animation: arrive .45s both;
+    }
+    @keyframes arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+    .heading-group { display: flex; align-items: flex-start; gap: 12px; }
+    .module-number {
+      display: grid;
+      flex: 0 0 auto;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 6px;
+      color: var(--forest);
+      background: var(--forest-light);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .module-number.coral { color: #9c442f; background: var(--coral-pale); }
+    .module-number.gold { color: #8a671f; background: var(--gold-pale); }
+    .module-number.blue { color: #405d84; background: var(--blue-pale); }
+    .section-heading h2 { margin: 0 0 3px; font-family: var(--font-display); font-size: 17px; line-height: 1.25; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .section-tag { padding: 5px 9px; border-radius: 4px; color: #55716a; background: #edf3f0; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+    .data-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .8fr); gap: 20px; }
+    .field-label { display: block; margin-bottom: 7px; color: #334e49; font-size: 12px; font-weight: 700; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 116px;
+      resize: vertical;
+      padding: 12px 14px;
+      border: 1px solid #d7e1da;
+      border-radius: 5px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfcfa;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.8;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    textarea:focus, select:focus, input:focus-visible { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(79,143,120,.13); outline: none; }
+    .field-hint { margin: 6px 0 0; color: #75837e; font-size: 11px; }
+    .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { color: white; background: var(--forest); }
+    .button-primary:hover { background: #24504a; }
+    .button-outline { border-color: #d3ded6; color: #405b54; background: #fff; }
+    .button-outline:hover { border-color: var(--mint); background: #f5faf6; }
+    .button-soft { color: #99503a; background: var(--coral-pale); }
+    .button-soft:hover { background: #ffe4d9; }
+    .file-box { padding: 15px; border: 1px dashed #c7d6cc; border-radius: 5px; background: #f8faf7; }
+    .file-box p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    input[type="file"] { display: block; width: 100%; color: #586b65; font-size: 11px; }
+    input[type="file"]::file-selector-button {
+      margin-right: 8px;
+      padding: 7px 9px;
+      border: 1px solid #d7e1da;
+      border-radius: 4px;
+      color: var(--forest);
+      background: #fff;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .file-row { display: flex; gap: 8px; margin-top: 10px; }
+    .file-row .button { min-height: 34px; }
+    .column-picker { display: none; margin-top: 12px; }
+    .column-picker.visible { display: block; }
+    select {
+      min-height: 36px;
+      max-width: 100%;
+      padding: 7px 30px 7px 9px;
+      border: 1px solid #d7e1da;
+      border-radius: 4px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 12px;
+    }
+    .options-row { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-top: 14px; padding-top: 13px; border-top: 1px solid #edf0eb; }
+    .option-group { display: grid; gap: 5px; }
+    .option-group label { color: #6a7b75; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .option-group select { min-width: 175px; }
+    .inline-info { margin-left: auto; color: #75837e; font-size: 11px; }
+    .notice { display: none; margin-top: 13px; padding: 10px 12px; border-radius: 4px; font-size: 12px; }
+    .notice.visible { display: block; }
+    .notice.info { color: #3e5e72; background: #edf5f8; }
+    .notice.warning { color: #86521e; background: #fff4df; }
+    .notice.error { color: #973f34; background: #fff0ed; }
+    .notice.success { color: #2f644f; background: #eaf5ee; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 19px; }
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 110px;
+      padding: 16px 17px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 7px 20px rgba(26,55,48,.045);
+    }
+    .metric-card::after { position: absolute; right: -21px; bottom: -27px; width: 75px; height: 75px; border: 1px solid rgba(79,143,120,.15); border-radius: 50%; content: ""; }
+    .metric-card.coral::after { border-color: rgba(214,107,77,.2); }
+    .metric-card.gold::after { border-color: rgba(201,154,62,.22); }
+    .metric-card.blue::after { border-color: rgba(88,120,162,.19); }
+    .metric-label { display: block; margin-bottom: 7px; color: #71817b; font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+    .metric-value { display: block; color: var(--ink); font-family: var(--font-display); font-size: 25px; font-weight: 800; line-height: 1.12; }
+    .metric-detail { display: block; margin-top: 5px; color: #81908a; font-size: 11px; }
+    .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px; }
+    .three-column { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px; }
+    .result-list { display: grid; gap: 0; }
+    .result-row { display: flex; justify-content: space-between; gap: 15px; padding: 10px 0; border-bottom: 1px solid #edf0eb; font-size: 12px; }
+    .result-row:last-child { border-bottom: 0; }
+    .result-row span:first-child { color: #71817b; }
+    .result-row strong { color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 500; text-align: right; }
+    .interpretation { margin: 12px 0 0; padding: 11px 12px; border-left: 3px solid var(--mint); border-radius: 0 4px 4px 0; color: #46635a; background: #f0f6f1; font-size: 12px; }
+    .interpretation.coral { border-color: var(--coral); color: #81513f; background: #fff5ef; }
+    .interpretation.gold { border-color: var(--gold); color: #78612f; background: #fff9ec; }
+    .interpretation.blue { border-color: var(--blue); color: #4b6280; background: #f0f4fa; }
+    .flag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .flag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #dce7df; border-radius: 4px; color: #426353; background: #f2f7f2; font-size: 10px; font-weight: 700; }
+    .flag.warn { border-color: #f0dcc1; color: #8c5d23; background: #fff8eb; }
+    .flag.alert { border-color: #f1d1c9; color: #9b4538; background: #fff2ee; }
+    .table-wrap { overflow-x: auto; border: 1px solid #e4eae4; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; white-space: nowrap; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #edf0eb; text-align: right; }
+    th { color: #5b7069; background: #f2f6f2; font-size: 10px; font-weight: 700; }
+    th:first-child, td:first-child { text-align: left; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f8faf7; }
+    .table-total td { color: var(--forest); background: #f4f7f3; font-weight: 700; }
+    .data-preview {
+      max-height: 170px;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 4px;
+      color: #35544c;
+      background: #f4f7f3;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .chart-panel { min-width: 0; padding: 14px; border: 1px solid #e6ebe5; border-radius: 5px; background: #fcfdfb; }
+    .chart-panel.wide { grid-column: 1 / -1; }
+    .chart-title { margin: 0 0 12px; color: #435b54; font-size: 12px; font-weight: 700; }
+    .chart-canvas { position: relative; height: 255px; }
+    .chart-panel.wide .chart-canvas { height: 285px; }
+    .chart-note { margin: 8px 0 0; color: #7b8983; font-size: 10px; }
+    .empty-chart { display: grid; height: 100%; place-items: center; color: #89968f; font-size: 12px; }
+    .footnote { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; padding: 12px 2px 0; border-top: 1px solid #dce4dc; color: #75837c; font-size: 11px; }
+    .mono { font-family: var(--font-mono); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+
+    @media (max-width: 960px) {
+      .page { padding: 25px 20px 50px; }
+      .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .data-grid { grid-template-columns: minmax(0, 1.2fr) minmax(245px, .8fr); }
+    }
+    @media (max-width: 680px) {
+      .topbar { min-height: 60px; padding: 0 16px; }
+      .topbar-right { font-size: 0; }
+      .topbar-right .live-dot { margin-right: 4px; }
+      .page { padding: 18px 13px 40px; }
+      .hero { grid-template-columns: 1fr; gap: 17px; padding: 23px 20px; }
+      .hero::after { right: -60px; }
+      .hero-equation { width: fit-content; min-width: 0; padding: 9px 12px; text-align: left; }
+      .hero-equation strong { font-size: 16px; }
+      .module-nav { margin-right: -13px; }
+      .section-card { padding: 16px 14px; }
+      .section-heading { align-items: flex-start; }
+      .section-tag { display: none; }
+      .data-grid, .two-column, .three-column { grid-template-columns: 1fr; }
+      .dashboard-grid { gap: 9px; }
+      .metric-card { min-height: 98px; padding: 13px; }
+      .metric-value { font-size: 22px; }
+      .inline-info { width: 100%; margin-left: 0; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .chart-panel.wide { grid-column: auto; }
+      .chart-canvas, .chart-panel.wide .chart-canvas { height: 245px; }
+      .footnote { flex-direction: column; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    html, body { width: 100%; height: 100%; max-height: 100%; overflow: hidden; }
+    .notebook-app { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 0; max-height: calc(100vh - 52px); }
+    body {
+      display: flex;
+      flex-direction: column;
+      color: #f8fafc;
+      background: radial-gradient(ellipse at 50% 12%, #172b46 0%, #080f1c 58%, #050912 100%);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: relative;
+      top: auto;
+      flex: 0 0 52px;
+      min-height: 52px;
+      padding: 6px 20px;
+      border-bottom: 1px solid rgba(35, 156, 218, .34);
+      background: rgba(10, 19, 33, .94);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .38);
+    }
+    .brand-mark { border-color: rgba(44, 178, 231, .42); border-radius: 7px; color: #59d5f3; }
+    .brand-caption { color: #9bb3c8; letter-spacing: .04em; }
+    .topbar-right { color: #a9bfd0; }
+    .notebook-viewport {
+      display: flex;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      justify-content: center;
+      align-items: stretch;
+      padding: 8px 15px;
+      overflow: hidden;
+      perspective: 1800px;
+    }
+    .notebook-stage {
+      position: relative;
+      display: flex;
+      width: 100%;
+      max-width: 650px;
+      height: 100%;
+      min-height: 0;
+      justify-content: center;
+      align-items: stretch;
+      transition: max-width .38s cubic-bezier(.4, 0, .2, 1);
+    }
+    .notebook-stage.stage-open { max-width: 1560px; perspective: 1500px; }
+    .notebook-stage.stage-closed { max-width: 590px; }
+    .notebook-spine {
+      display: none;
+      z-index: 3;
+      order: 2;
+      flex: 0 0 24px;
+      height: 100%;
+      background:
+        repeating-linear-gradient(to bottom, transparent 0 17px, rgba(58, 189, 229, .78) 18px 21px, transparent 23px 36px),
+        linear-gradient(to right, #08101b, #1d3853 38%, #a8c5d4 50%, #1d3853 62%, #08101b);
+      box-shadow: 0 0 18px rgba(0, 0, 0, .72), inset 0 0 9px rgba(0, 0, 0, .6);
+    }
+    .notebook-page {
+      position: relative;
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(161, 199, 220, .75);
+      border-radius: 13px;
+      color: #1e293b;
+      background-color: #fff;
+      background-image: url("imagenes/hojas_cuaderno.png");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, .55), 0 0 24px rgba(32, 153, 213, .15);
+    }
+    .notebook-page.active { display: flex; flex-direction: column; }
+    .notebook-page.page-left { order: 1; border-top-right-radius: 2px; border-bottom-right-radius: 2px; box-shadow: inset -20px 0 24px -17px rgba(12, 37, 57, .35), -8px 15px 32px rgba(0,0,0,.35); }
+    .notebook-page.page-right { order: 3; border-top-left-radius: 2px; border-bottom-left-radius: 2px; box-shadow: inset 20px 0 24px -17px rgba(12, 37, 57, .35), 8px 15px 32px rgba(0,0,0,.35); }
+    .notebook-page.page-enter { animation: notebookPageEnter .45s ease both; }
+    @keyframes notebookPageEnter { from { opacity: .55; transform: translateY(5px) rotateY(-1.4deg); } to { opacity: 1; transform: none; } }
+    .notebook-page.page-cover { padding: 0; background: #fff; }
+    .notebook-stage.stage-closed .notebook-page.page-cover {
+      align-self: center;
+      width: min(100%, calc((100vh - 126px) * .75));
+      height: min(100%, calc((100vw - 12px) * 1.333333));
+    }
+    .cover-image-container { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: inherit; background: #f7fbff; }
+    .cover-image-container img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .notebook-page.page-cover { justify-content: center; }
+    .cover-image-container { flex: 1 1 auto; width: 100%; height: 100%; }
+    .page-content-wrapper { flex: 1; min-height: 0; overflow: auto; padding: 26px 34px 30px; scrollbar-color: #8bb9d0 #eef4f7; scrollbar-width: thin; }
+    .page-header-banner { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 19px; padding-bottom: 9px; border-bottom: 1px solid #c7dce8; color: #376785; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .page-number-tag { color: #71879a; white-space: nowrap; }
+    .page-title { margin: 0 0 5px; color: #173b5a; font-family: var(--font-display); font-size: 23px; line-height: 1.22; }
+    .page-subtitle { margin: 0 0 17px; color: #62798a; font-size: 12px; }
+    .notebook-page .section-card { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; animation: none; }
+    .notebook-page .section-heading { padding: 10px 0 13px; border-bottom: 1px solid #dce7ed; }
+    .notebook-page .section-heading h2 { color: #1a3f5d; }
+    .notebook-page .section-heading p { color: #657b89; }
+    .notebook-page .field-label { color: #38566a; }
+    .notebook-page .field-hint { color: #738694; }
+    .notebook-page .inline-info { flex: 0 0 100%; width: 100%; min-width: 0; margin-left: 0; overflow-wrap: anywhere; }
+    .notebook-page .metric-card { box-shadow: 0 4px 12px rgba(25, 66, 91, .06); }
+    .notebook-page .section-card + .section-card { margin-top: 16px; }
+    .notebook-page .module-number { border-radius: 4px; }
+    .page-bottom-note { display: flex; justify-content: space-between; gap: 12px; margin-top: 17px; padding-top: 8px; border-top: 1px solid #d6e4ec; color: #73899a; font-size: 10px; }
+    .bottom-control-bar {
+      z-index: 10;
+      display: flex;
+      flex: 0 0 auto;
+      min-height: 58px;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 16px;
+      border-top: 1px solid rgba(57, 169, 214, .3);
+      background: rgba(10, 19, 33, .97);
+      box-shadow: 0 -5px 18px rgba(0,0,0,.3);
+    }
+    .nav-buttons-cluster { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; }
+    .nav-btn { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; padding: 6px 11px; border: 1px solid rgba(160, 187, 205, .25); border-radius: 4px; color: #d4e2ea; background: rgba(255,255,255,.055); font-size: 11px; font-weight: 600; transition: .18s ease; }
+    .nav-btn:hover:not(:disabled) { border-color: #1da5df; color: #65d4f5; background: rgba(17, 125, 181, .16); }
+    .nav-btn:disabled { opacity: .38; cursor: not-allowed; }
+    .nav-btn.primary { border-color: #137fb3; color: white; background: #0876a8; }
+    .nav-btn.primary:hover:not(:disabled) { background: #0d91c8; }
+    .page-indicator-select { width: min(440px, 45vw); min-height: 34px; border-color: rgba(160, 187, 205, .24); color: #e5eef3; background-color: #12243a; font-size: 11px; }
+    .page-indicator-select option { color: #e5eef3; background: #12243a; }
+    .page-position { min-width: 95px; color: #94aabd; font-family: var(--font-mono); font-size: 10px; text-align: center; }
+    .notebook-page .notice.visible { display: block; }
+    .notebook-page .chart-panel { background: rgba(255,255,255,.88); }
+    .notebook-page .table-wrap { background: rgba(255,255,255,.93); }
+    .notebook-page .file-box { background: rgba(247,250,252,.92); }
+    .notebook-page .page-content-wrapper > .section-card { min-height: 100%; }
+    @media (min-width: 1024px) {
+      .notebook-stage.stage-open .notebook-spine { display: block; }
+      .notebook-stage.stage-open .notebook-page.active { flex: 1 1 0; width: 0; }
+    }
+    @media (max-width: 1023px) {
+      .notebook-viewport { padding: 7px 10px; }
+      .notebook-stage, .notebook-stage.stage-closed, .notebook-stage.stage-open { width: 100%; max-width: 760px; }
+      .notebook-stage.stage-open .notebook-spine { display: none; }
+      .notebook-stage.stage-open .notebook-page.active { width: 100%; border-radius: 10px; }
+      .notebook-stage.stage-open .notebook-page.page-left, .notebook-stage.stage-open .notebook-page.page-right { order: initial; }
+      .page-content-wrapper { padding: 22px 25px 27px; }
+    }
+    @media (max-width: 620px) {
+      .topbar { flex-basis: 48px; min-height: 48px; padding: 5px 11px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 32px; height: 32px; font-size: 17px; }
+      .brand-name { font-size: 12px; }
+      .brand-caption { font-size: 9px; }
+      .topbar-right { gap: 7px; font-size: 0; }
+      .notebook-viewport { padding: 6px; }
+      .notebook-page { border-radius: 8px; }
+      .page-content-wrapper { padding: 17px 15px 23px; }
+      .page-header-banner { font-size: 9px; }
+      .page-title { font-size: 20px; }
+      .notebook-page .data-grid, .notebook-page .two-column, .notebook-page .three-column { grid-template-columns: 1fr; }
+      .notebook-page .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-control-bar { min-height: 58px; padding: 7px 6px; }
+      .nav-buttons-cluster { gap: 4px; }
+      .nav-btn { min-height: 34px; padding: 5px 7px; font-size: 10px; }
+      .nav-btn .wide-label { display: none; }
+      .page-indicator-select { width: min(190px, 42vw); padding-left: 5px; font-size: 10px; }
+      .page-position { display: none; }
+      .notebook-page .chart-grid { grid-template-columns: 1fr; }
+      .notebook-page .chart-panel.wide { grid-column: auto; }
+    }
+    .notebook-page .page-header-banner { font-size: 13px; }
+    .notebook-page .page-title { font-size: 28px; }
+    .notebook-page .page-subtitle { color: #465f70; font-size: 16px; }
+    .notebook-page .section-heading h2 { font-size: 22px; }
+    .notebook-page .section-heading p { color: #465f70; font-size: 16px; }
+    .notebook-page .field-label { font-size: 16px; }
+    .notebook-page .field-hint { color: #435d6b; font-size: 14px; }
+    .notebook-page .file-box p { color: #435d6b; font-size: 15px; }
+    .notebook-page textarea, .notebook-page select, .notebook-page input[type="file"] { font-size: 15px; }
+    .notebook-page .button { font-size: 14px; }
+    .notebook-page .inline-info { font-size: 14px; }
+    .notebook-page .metric-label { font-size: 13px; }
+    .notebook-page .metric-detail { color: #485f6b; font-size: 13px; }
+    .notebook-page .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .notebook-page .data-grid { grid-template-columns: 1fr; }
+    .notebook-page .three-column { grid-template-columns: 1fr; gap: 10px; }
+    .notebook-page .chart-grid { grid-template-columns: 1fr; }
+    .notebook-page .chart-panel.wide { grid-column: auto; }
+    .notebook-page .section-tag { font-size: 12px; }
+    .notebook-page .result-row { color: #213b48; font-size: 15px; }
+    .notebook-page .result-row span:first-child { color: #4a626f; }
+    .notebook-page .result-row strong { font-size: 15px; }
+    .notebook-page .interpretation { font-size: 15px; }
+    .formula-sheet { margin-top: 16px; padding: 14px 16px; border-left: 4px solid #347d9d; border-radius: 0 5px 5px 0; background: rgba(233, 243, 248, .94); }
+    .formula-sheet h3 { margin: 0 0 9px; color: #204d67; font-family: var(--font-display); font-size: 16px; }
+    .formula-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+    .formula-list li { min-width: 0; color: #385765; font-size: 13px; line-height: 1.45; }
+    .formula-list strong { display: block; margin-bottom: 2px; color: #244b60; font-size: 13px; }
+    .formula-list code { display: block; color: #203f52; font-family: var(--font-mono); font-size: 13px; line-height: 1.8; white-space: normal; overflow-wrap: anywhere; }
+    .formula-frac { display: inline-grid; min-width: 1.3em; justify-items: center; margin: 0 3px; vertical-align: middle; font: inherit; line-height: 1.1; white-space: nowrap; }
+    .formula-frac > span:first-child { padding: 0 4px 2px; border-bottom: 1px solid currentColor; }
+    .formula-frac > span:last-child { padding: 2px 4px 0; }
+    .position-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    .position-step { min-width: 0; padding: 11px; border: 1px solid #d5e2e7; border-top: 3px solid #347d9d; border-radius: 4px; background: #fff; }
+    .position-step-number { display: block; margin-bottom: 4px; color: #347d9d; font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+    .position-step h4 { margin: 0 0 6px; color: #244b60; font-family: var(--font-display); font-size: 13px; }
+    .position-step code { display: block; color: #203f52; font-family: var(--font-mono); font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+    .formula-note { margin: 8px 0 0; color: #496575; font-size: 12px; }
+    .variance-formulas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .variance-formula { padding: 12px; border: 1px solid #d5e2e7; border-radius: 5px; background: #fff; }
+    .variance-formula.active { border-color: #347d9d; box-shadow: inset 0 0 0 1px #347d9d; background: #f6fbfd; }
+    .variance-formula h4 { margin: 0 0 7px; color: #244b60; font-family: var(--font-display); font-size: 13px; }
+    .math-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 34px; color: #203f52; font-family: var(--font-mono); font-size: 14px; }
+    .math-frac { display: inline-grid; vertical-align: middle; justify-items: center; line-height: 1.15; }
+    .math-frac > span:first-child { padding: 0 4px 2px; border-bottom: 1px solid currentColor; }
+    .math-frac > span:last-child { padding: 2px 4px 0; }
+    .math-note { margin: 4px 0 0; color: #526c78; font-size: 12px; }
+    .notebook-page .flag { font-size: 13px; }
+    .notebook-page table { font-size: 14px; }
+    .notebook-page th { font-size: 13px; }
+    .notebook-page .data-preview { font-size: 13px; }
+    .notebook-page .chart-title { font-size: 16px; }
+    .notebook-page .chart-note { color: #435d6b; font-size: 13px; }
+    .notebook-page .page-bottom-note { font-size: 13px; }
+    .nav-btn, .page-indicator-select { font-size: 12px; }
+    .page-position { font-size: 11px; }
+    @media (max-width: 620px) {
+      .notebook-page .page-title { font-size: 24px; }
+      .notebook-page .page-header-banner { font-size: 11px; }
+      .nav-btn { font-size: 11px; }
+      .page-indicator-select { font-size: 11px; }
+      .formula-list { grid-template-columns: 1fr; gap: 7px; }
+      .formula-sheet { padding: 12px; }
+      .variance-formulas { grid-template-columns: 1fr; }
+      .position-steps { grid-template-columns: 1fr; }
+    }
+  
+.cover-new{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:7%;background:linear-gradient(115deg,#0b3158 0%,#155b92 34%,#f5fbff 34.3%,#fff 100%);color:#123657;position:relative;overflow:auto}.cover-new .campus{width:42%;height:28%;object-fit:cover;border:2px solid #a6d5ef;border-radius:4px}.cover-new .cover-text{margin-left:25%;text-align:center;background:#f5fbffed;padding:12px;border:1px solid #b4d5e9}.cover-new h1{font-size:clamp(23px,3.4vw,42px);line-height:1.1;margin:12px 0;color:#07366a}.cover-new h2{font-size:clamp(15px,2vw,23px);margin:8px 0}.cover-new .logo{width:100px;max-width:45%;margin:auto}.cover-new footer{background:#07366a;color:white;padding:9px;text-align:center}.rv-panel{background:#ffffffed;border:1px solid #c5dbe8;border-radius:8px;padding:15px;margin:14px 0}.rv-panel h3{margin:0 0 8px;color:#173b5a}.rv-panel p{margin:8px 0}.rv-panel button,.rv-panel select,.rv-panel input{border:1px solid #a9c7da;border-radius:5px;padding:8px;background:white;color:#173b5a;max-width:100%}.rv-panel button:hover{background:#dceefa}.rv-panel img{width:100%;border:1px solid #c5dbe8;cursor:zoom-in}.rv-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10243a;color:#e7f4ff;padding:12px;border-radius:5px;font-size:12px;max-height:300px;overflow:auto}.rv-panel table{width:100%;border-collapse:collapse;font-size:13px}.rv-panel td,.rv-panel th{border:1px solid #c5dbe8;padding:6px;text-align:left}.rv-panel th{background:#e5f0f8}.rv-panel tr.selected{background:#cce9fa}.rv-panel code{overflow-wrap:anywhere}.rv-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rv-result{background:#e5f0f8;padding:12px;margin-top:10px;border-left:4px solid #0876a8}.rv-panel details{margin-top:12px}.rv-panel summary{cursor:pointer;font-weight:bold;color:#174c76}.rv-panel a{color:#075d96}.rv-panel .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rv-panel .flow span{padding:9px;border:1px solid #8bb9d0;border-radius:5px;background:#eaf4fb}.rv-panel .flow span.on{background:#0876a8;color:white}.rv-panel iframe{width:100%;height:450px;border:1px solid #c5dbe8}.rv-panel .index{display:grid;grid-template-columns:1fr 1fr;gap:7px}.rv-panel .index button{text-align:left}.notebook-page .page-title{font-size:26px}.rv-panel label{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}.rv-panel input[type=number]{width:100px} dialog{max-width:96vw;max-height:94vh;background:#10243a;color:white;border:1px solid #8bb9d0;border-radius:8px}dialog img{max-width:90vw;max-height:80vh;object-fit:contain}dialog button{display:block;margin:5px auto;padding:8px 20px} @media(max-width:620px){.cover-new{padding:5%}.cover-new .cover-text{margin-left:15%}.rv-panel .index{grid-template-columns:1fr}}
+ .cover-new{background:radial-gradient(ellipse at 50% 25%,#184d78,#081c35 75%);color:#fff;align-items:center;justify-content:center;gap:clamp(8px,2vh,22px);text-align:center;padding:6%;border:1px solid #73b5dc}.cover-new .cover-text{margin:0;background:none;border:0;padding:0;width:100%}.cover-new h1{color:white;font-size:clamp(26px,4vw,49px);margin:12px 0}.cover-new h2{color:#a9d9f5}.cover-new hr{border:0;border-top:1px solid #6494b5;margin:18px auto;width:65%}.cover-new .cover-text p{margin:8px 0}.cover-new .logo{background:white;padding:8px;border-radius:8px;width:90px;margin:0}.cover-new footer{background:none;color:#9bc9e8;font-size:11px;letter-spacing:2px}.cover-kicker{font-size:11px;letter-spacing:2px;color:#b8ddf6}.chip-art{width: min(65%,240px);flex-shrink:0}.chip-art svg{width:100%;display:block}.lab{border-top:3px solid #1684b5}.lab .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lab label{display:flex;flex-direction:column;align-items:stretch;font-size:12px;font-weight:bold}.lab input,.lab select{width:100%!important;min-width:0}.lab output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace;background:#102b45;color:#e6f5ff;padding:12px;border-radius:6px;margin-top:10px}.lab .route{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.lab .route span{padding:6px;border:1px solid #a9c7da;border-radius:4px;color:#637c90}.lab .route .lit{background:#126b9a;color:white}.lab button{margin-top:8px}.lab .hint{font-size:13px;color:#496575}</style></head><body><header class="topbar"><div class="brand"><div class="brand-mark">RV</div><div><div class="brand-name">Cuaderno Virtual RISC-V</div><div class="brand-caption">Arquitectura de Computadores · UTP</div></div></div><div class="topbar-right"><span class="live-dot"></span><span>Demostración local</span><button class="nav-btn" id="btnFullscreen" title="Pantalla completa">⛶</button></div></header><main class="notebook-app"><div class="notebook-viewport"><div class="notebook-stage stage-closed" id="notebookStage"><div class="notebook-spine"></div><section class="notebook-page page-cover active" id="page-cover"><div class="cover-new"><div class="cover-kicker">UNIVERSIDAD TECNOLÓGICA DE PEREIRA · 2026-2</div><div class="chip-art"><svg aria-label="Microprocesador" viewbox="0 0 240 160"><g fill="none" stroke="#65c7f2" stroke-width="2"><path d="M 80 12 V 40 M 80 120 V 148"></path><path d="M 96 12 V 40 M 96 120 V 148"></path><path d="M 112 12 V 40 M 112 120 V 148"></path><path d="M 128 12 V 40 M 128 120 V 148"></path><path d="M 144 12 V 40 M 144 120 V 148"></path><path d="M 160 12 V 40 M 160 120 V 148"></path><path d="M 20 48 H 65 M 175 48 H 220"></path><path d="M 20 64 H 65 M 175 64 H 220"></path><path d="M 20 80 H 65 M 175 80 H 220"></path><path d="M 20 96 H 65 M 175 96 H 220"></path><path d="M 20 112 H 65 M 175 112 H 220"></path><rect fill="#123c60" height="80" rx="8" width="110" x="65" y="40"></rect><rect height="58" rx="4" width="88" x="76" y="51"></rect></g><text fill="white" font-size="23" font-weight="bold" text-anchor="middle" x="120" y="87">RV32</text></svg></div><div class="cover-text"><small>PROYECTO FINAL · VHDL</small><h1>Procesador<br/>monociclo RISC-V</h1><h2>Arquitectura de Computadores</h2><p>Cuaderno interactivo de sustentación</p><hr/><p>Camila Mora Pineda<br/>Daniel Muñoz Jiménez</p><small>Ingeniería de Sistemas y Computación</small></div><img alt="UTP" class="logo" src="imagenes/utp.png"/><footer>DISEÑO · SIMULACIÓN · VALIDACIÓN</footer></div></section><section class="notebook-page" id="page-1"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad I · Fundamentos</span><span>Página 1 de 16</span></div><h2 class="page-title">Introducción</h2><div class="rv-panel"><h3>Objetivo</h3><p>Diseñar, integrar y simular un procesador monociclo de 32 bits basado en RISC-V mediante VHDL.</p><p>Validación con GHDL, EDA Playground y GTKWave. Alcance: subconjunto RV32I implementado, no certificación de toda la ISA.</p></div><div class="rv-panel"><h3>Índice</h3><div class="index" id="toc"></div></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-2"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad I · Fundamentos</span><span>Página 2 de 16</span></div><h2 class="page-title">Arquitectura monociclo</h2><a class="rv-launch" href="laboratorio.html" target="_blank">Abrir laboratorio integral · traza real ↗</a><div class="rv-panel"><h3>Un ciclo por instrucción</h3><div class="flow"><span>PC</span> → <span>IM</span> → <span>RU / IU / CU</span> → <span>ALU / BU</span> → <span>DM / WB</span></div><p>La lógica combinacional calcula resultados y próximo PC; el reloj actualiza el estado. La CU coordina el camino de datos.</p></div><div class="rv-panel"><h3>Diagrama del proyecto</h3><p>Explora las rutas de datos y señales del diagrama original.</p><a href="diagrama.html" target="_blank">Abrir diagrama interactivo en pantalla completa ↗</a></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-3"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 3 de 16</span></div><h2 class="page-title">PC · Contador de programa</h2><button class="rv-launch" data-lab="3">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Conserva la dirección actual; reset lleva a cero y el flanco ascendente captura PC_in.</p><p><strong>Interfaz conceptual:</strong> clk, reset, PC_in → PC_out</p><p>PC_out cambia en el flanco de reloj.</p></div><div class="rv-panel lab" id="lab3"><h3>Laboratorio · reloj y reset</h3><p class="hint">Modifica PC_in: la salida conserva su valor hasta el flanco. Reset es síncrono.</p><div class="fields"><label>PC_in (decimal)<input id="pin" type="number" value="32"/></label><label>Reset<select id="prst"><option>0</option><option>1</option></select></label></div><button id="pedge">↑ Flanco ascendente</button><div class="route"></div><output></output></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación PC" class="zoom" src="imagenes/PC_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity PC is
+    port (
+        clk    : in  std_logic;
+        reset  : in  std_logic;
+        PC_in  : in  std_logic_vector(31 downto 0);
+        PC_out : out std_logic_vector(31 downto 0)
+    );
+end entity PC;
+
+architecture Behavioral of PC is
+    -- Direccion almacenada por el contador
+    signal pc_reg : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+begin
+
+    -- Actualizacion sincrona del contador
+    process(clk)
+    begin
+        if rising_edge(clk) then
+            if reset = '1' then
+                pc_reg &lt;= (others =&gt; '0');
+            else
+                pc_reg &lt;= PC_in;
+            end if;
+        end if;
+    end process;
+
+    -- Direccion disponible para otros modulos
+    PC_out &lt;= pc_reg;
+
+end architecture Behavioral;
+
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity PC_tb is
+end entity PC_tb;
+
+architecture testbench of PC_tb is
+    signal clk    : std_logic := '0';
+    signal reset  : std_logic := '0';
+    signal PC_in  : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal PC_out : std_logic_vector(31 downto 0);
+
+    constant CLK_PERIOD : time := 20 ns;
+    signal sim_done : boolean := false;
+begin
+
+    uut: entity work.PC
+        port map (
+            clk    =&gt; clk,
+            reset  =&gt; reset,
+            PC_in  =&gt; PC_in,
+            PC_out =&gt; PC_out
+        );
+
+    -- Generacion del reloj
+    clk_gen: process
+    begin
+        while not sim_done loop
+            clk &lt;= '0';
+            wait for CLK_PERIOD / 2;
+            clk &lt;= '1';
+            wait for CLK_PERIOD / 2;
+        end loop;
+        wait;
+    end process;
+
+    stim_proc: process
+    begin
+        -- Prueba 1: reinicio inicial
+        reset &lt;= '1';
+        PC_in &lt;= x"00000040";
+        wait for CLK_PERIOD;
+        assert PC_out = x"00000000"
+            report "Error en reset inicial"
+            severity failure;
+
+        -- Prueba 2: carga secuencial
+        reset &lt;= '0';
+        PC_in &lt;= x"00000004";
+        wait for CLK_PERIOD;
+        assert PC_out = x"00000004"
+            report "Error en carga secuencial"
+            severity failure;
+
+        -- Prueba 3: salto hacia adelante
+        PC_in &lt;= x"00000020";
+        wait for CLK_PERIOD;
+        assert PC_out = x"00000020"
+            report "Error en salto adelante"
+            severity failure;
+
+        -- Prueba 4: salto hacia atras
+        PC_in &lt;= x"00000008";
+        wait for CLK_PERIOD;
+        assert PC_out = x"00000008"
+            report "Error en salto atras"
+            severity failure;
+
+        -- Prueba 5: reset durante operacion
+        reset &lt;= '1';
+        PC_in &lt;= x"00000080";
+        wait for CLK_PERIOD;
+        assert PC_out = x"00000000"
+            report "Error en reset durante operacion"
+            severity failure;
+
+        -- Prueba 6: recuperacion tras reset
+        reset &lt;= '0';
+        PC_in &lt;= x"0000000C";
+        wait for CLK_PERIOD;
+        assert PC_out = x"0000000C"
+            report "Error en recuperacion"
+            severity failure;
+
+        report "PC: las 6 pruebas finalizaron correctamente"
+            severity note;
+
+        sim_done &lt;= true;
+        wait;
+    end process;
+
+end architecture testbench;
+
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-4"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 4 de 16</span></div><h2 class="page-title">MuxPC · Selección del siguiente PC</h2><button class="rv-launch" data-lab="4">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Selecciona PC actual + 4 o el destino calculado por la ALU.</p><p><strong>Interfaz conceptual:</strong> PC_4 (PC actual), AluJump, NextPCSrc → NextPC</p><p>NextPCSrc = 0: avance; 1: salto.</p></div><div class="rv-panel"><h3>Prueba de selección</h3><div class="rv-controls"><label>PC decimal <input id="pc" type="number" value="36"/></label><label>Destino <input id="dest" type="number" value="44"/></label><label><input id="jump" type="checkbox"/> Tomar salto</label></div><div class="rv-result" id="pcout"></div></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación MuxPC" class="zoom" src="imagenes/MuxPC_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity MuxPC is
+    port (
+        PC_4      : in  std_logic_vector(31 downto 0);
+        AluJump   : in  std_logic_vector(31 downto 0);
+        NextPCSrc : in  std_logic;
+        NextPC    : out std_logic_vector(31 downto 0)
+    );
+end entity MuxPC;
+
+architecture Behavioral of MuxPC is
+begin
+    -- Seleccion combinacional de la siguiente direccion
+    process(PC_4, AluJump, NextPCSrc)
+    begin
+        if NextPCSrc = '1' then
+            -- Utilizar la direccion calculada para el salto
+            NextPC &lt;= AluJump;
+        else
+            -- Avanzar a la siguiente instruccion de 32 bits
+            NextPC &lt;= std_logic_vector(unsigned(PC_4) + 4);
+        end if;
+    end process;
+end architecture Behavioral;
+
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity MuxPC_tb is
+end entity MuxPC_tb;
+
+architecture testbench of MuxPC_tb is
+
+    signal PC_4      : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal AluJump   : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal NextPCSrc : std_logic := '0';
+    signal NextPC    : std_logic_vector(31 downto 0);
+
+begin
+
+    uut: entity work.MuxPC
+        port map (
+            PC_4      =&gt; PC_4,
+            AluJump   =&gt; AluJump,
+            NextPCSrc =&gt; NextPCSrc,
+            NextPC    =&gt; NextPC
+        );
+
+    stim_proc: process
+    begin
+
+        -- Prueba 1: avance desde la direccion cero
+        PC_4 &lt;= x"00000000";
+        AluJump &lt;= x"00000040";
+        NextPCSrc &lt;= '0';
+        wait for 10 ns;
+
+        assert NextPC = x"00000004"
+            report "Error en avance inicial"
+            severity failure;
+
+        -- Prueba 2: avance secuencial desde PC=8
+        PC_4 &lt;= x"00000008";
+        wait for 10 ns;
+
+        assert NextPC = x"0000000C"
+            report "Error en avance secuencial"
+            severity failure;
+
+        -- Prueba 3: salto hacia adelante
+        AluJump &lt;= x"00002000";
+        NextPCSrc &lt;= '1';
+        wait for 10 ns;
+
+        assert NextPC = x"00002000"
+            report "Error en salto adelante"
+            severity failure;
+
+        -- Prueba 4: salto hacia atras
+        AluJump &lt;= x"00000004";
+        wait for 10 ns;
+
+        assert NextPC = x"00000004"
+            report "Error en salto atras"
+            severity failure;
+
+        -- Prueba 5: regreso al flujo secuencial
+        PC_4 &lt;= x"00000010";
+        NextPCSrc &lt;= '0';
+        wait for 10 ns;
+
+        assert NextPC = x"00000014"
+            report "Error al regresar al flujo secuencial"
+            severity failure;
+
+        -- Prueba 6: desbordamiento de 32 bits
+        PC_4 &lt;= x"FFFFFFFC";
+        wait for 10 ns;
+
+        assert NextPC = x"00000000"
+            report "Error en desbordamiento de 32 bits"
+            severity failure;
+
+        report "MuxPC: las 6 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+    end process;
+
+end architecture testbench;
+
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-5"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 5 de 16</span></div><h2 class="page-title">IM · Memoria de instrucciones</h2><button class="rv-launch" data-lab="5">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Lee cuatro bytes consecutivos del archivo en orden de concatenación (byte más significativo primero) para formar una instrucción de 32 bits.</p><p><strong>Interfaz conceptual:</strong> PC → Instr</p><p>El integrador usa instructions.txt; la prueba individual usa IM/instructions.txt.</p></div><div class="rv-panel lab" id="lab5"><h3>Laboratorio · búsqueda de instrucción</h3><p class="hint">Cambia la dirección; observa los cuatro bytes del programa real y la instrucción reconstruida.</p><div class="fields"><label>PC (decimal)<input id="impc" type="number" value="8"/></label></div><div class="route"></div><output></output></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación IM" class="zoom" src="imagenes/IM_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+use STD.TEXTIO.ALL;
+
+entity IM is
+    generic (
+        INIT_FILE : string := "IM/instructions.txt"
+    );
+    port (
+        PC    : in  std_logic_vector(31 downto 0);
+        Instr : out std_logic_vector(31 downto 0)
+    );
+end entity IM;
+
+architecture Behavioral of IM is
+
+    type memory_type is array (0 to 255)
+        of std_logic_vector(7 downto 0);
+
+    impure function load_memory(file_name : string)
+        return memory_type is
+
+        file instruction_file : text;
+        variable file_status : file_open_status;
+        variable current_line : line;
+        variable byte_value : bit_vector(7 downto 0);
+        variable memory_data : memory_type :=
+            (others =&gt; (others =&gt; '0'));
+        variable index : integer := 0;
+
+    begin
+        file_open(file_status, instruction_file,
+                  file_name, read_mode);
+
+        assert file_status = open_ok
+            report "IM: no se pudo abrir " &amp; file_name
+            severity failure;
+
+        if file_status = open_ok then
+            while not endfile(instruction_file)
+                  and index &lt; 256 loop
+
+                readline(instruction_file, current_line);
+                read(current_line, byte_value);
+
+                memory_data(index) :=
+                    to_stdlogicvector(byte_value);
+
+                index := index + 1;
+            end loop;
+
+            file_close(instruction_file);
+        end if;
+
+        return memory_data;
+    end function;
+
+    signal memory_rom : memory_type :=
+        load_memory(INIT_FILE);
+
+begin
+
+    process(PC, memory_rom)
+        variable address_value : unsigned(31 downto 0);
+        variable address_index : integer;
+    begin
+        address_value := unsigned(PC);
+
+        if address_value &lt;= to_unsigned(252, 32)
+           and PC(1 downto 0) = "00" then
+
+            address_index := to_integer(address_value);
+
+            Instr &lt;=
+                memory_rom(address_index) &amp;
+                memory_rom(address_index + 1) &amp;
+                memory_rom(address_index + 2) &amp;
+                memory_rom(address_index + 3);
+        else
+            Instr &lt;= (others =&gt; '0');
+        end if;
+    end process;
+
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity IM_tb is
+end entity IM_tb;
+
+architecture testbench of IM_tb is
+
+    signal PC : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+
+    signal Instr : std_logic_vector(31 downto 0);
+
+begin
+
+    uut: entity work.IM
+        port map (
+            PC    =&gt; PC,
+            Instr =&gt; Instr
+        );
+
+    stim_proc: process
+    begin
+
+        -- Prueba 1: primera instruccion
+        PC &lt;= x"00000000";
+        wait for 10 ns;
+
+        assert Instr = x"00500093"
+            report "Error al leer ADDI x1"
+            severity failure;
+
+        -- Prueba 2: segunda instruccion
+        PC &lt;= x"00000004";
+        wait for 10 ns;
+
+        assert Instr = x"00700113"
+            report "Error al leer ADDI x2"
+            severity failure;
+
+        -- Prueba 3: tercera instruccion
+        PC &lt;= x"00000008";
+        wait for 10 ns;
+
+        assert Instr = x"002081B3"
+            report "Error al leer ADD x3"
+            severity failure;
+
+        -- Prueba 4: repetir lectura
+        PC &lt;= x"00000000";
+        wait for 10 ns;
+
+        assert Instr = x"00500093"
+            report "Error al repetir lectura"
+            severity failure;
+
+        -- Prueba 5: direccion fuera de rango
+        PC &lt;= x"00000100";
+        wait for 10 ns;
+
+        assert Instr = x"00000000"
+            report "Error en direccion fuera de rango"
+            severity failure;
+
+        -- Prueba 6: direccion no alineada
+        PC &lt;= x"00000002";
+        wait for 10 ns;
+
+        assert Instr = x"00000000"
+            report "Error en direccion no alineada"
+            severity failure;
+
+        report "IM: las 6 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+    end process;
+
+end architecture testbench;
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-6"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 6 de 16</span></div><h2 class="page-title">RU · Unidad de registros</h2><button class="rv-launch" data-lab="6">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Lee rs1 y rs2; escribe rd en el flanco ascendente si RegWrite está activo. x0 permanece en cero.</p><p><strong>Interfaz conceptual:</strong> rs1, rs2, rd, WriteData, RegWrite → ReadData1/2</p><p>32 registros de 32 bits.</p></div><div class="rv-panel lab" id="lab6"><h3>Laboratorio · banco de registros</h3><p class="hint">Cambia las entradas y observa las salidas.</p><div class="fields"><label>rs1 (0–31)<input id="rr1" type="number" value="1"/></label><label>rs2 (0–31)<input id="rr2" type="number" value="2"/></label><label>rd (0–31)<input id="rdx" type="number" value="1"/></label><label>WriteData<input id="rdv" type="number" value="15"/></label><label>RegWrite<select id="rwe"><option>1</option><option>0</option></select></label><label>Reset<select id="rrst"><option>0</option><option>1</option></select></label></div><button id="redge">↑ Flanco ascendente</button><button id="rinit">Reiniciar banco</button><div class="route"></div><output></output></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación RU" class="zoom" src="imagenes/RU_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity RU is
+    port (
+        clk       : in std_logic;
+        reset     : in std_logic;
+        RegWrite  : in std_logic;
+        rs1       : in std_logic_vector(4 downto 0);
+        rs2       : in std_logic_vector(4 downto 0);
+        rd        : in std_logic_vector(4 downto 0);
+        WriteData : in std_logic_vector(31 downto 0);
+        ReadData1 : out std_logic_vector(31 downto 0);
+        ReadData2 : out std_logic_vector(31 downto 0)
+    );
+end entity RU;
+
+architecture Behavioral of RU is
+
+    type register_bank is array (0 to 31)
+        of std_logic_vector(31 downto 0);
+
+    signal registers : register_bank :=
+        (others =&gt; (others =&gt; '0'));
+
+begin
+
+    -- Escritura sincronizada con el reloj
+    process(clk)
+    begin
+        if rising_edge(clk) then
+            if reset = '1' then
+                registers &lt;= (others =&gt; (others =&gt; '0'));
+
+            elsif RegWrite = '1' then
+                if unsigned(rd) /= 0 then
+                    registers(to_integer(unsigned(rd)))
+                        &lt;= WriteData;
+                end if;
+            end if;
+        end if;
+    end process;
+
+    -- Dos puertos de lectura combinacional
+    ReadData1 &lt;= (others =&gt; '0')
+        when rs1 = "00000"
+        else registers(to_integer(unsigned(rs1)));
+
+    ReadData2 &lt;= (others =&gt; '0')
+        when rs2 = "00000"
+        else registers(to_integer(unsigned(rs2)));
+
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity RU_tb is
+end entity RU_tb;
+
+architecture testbench of RU_tb is
+
+    signal clk : std_logic := '0';
+    signal reset : std_logic := '0';
+    signal RegWrite : std_logic := '0';
+
+    signal rs1 : std_logic_vector(4 downto 0)
+        := (others =&gt; '0');
+    signal rs2 : std_logic_vector(4 downto 0)
+        := (others =&gt; '0');
+    signal rd : std_logic_vector(4 downto 0)
+        := (others =&gt; '0');
+
+    signal WriteData : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+
+    signal ReadData1 : std_logic_vector(31 downto 0);
+    signal ReadData2 : std_logic_vector(31 downto 0);
+
+    signal sim_done : boolean := false;
+
+begin
+
+    uut: entity work.RU
+        port map (
+            clk =&gt; clk,
+            reset =&gt; reset,
+            RegWrite =&gt; RegWrite,
+            rs1 =&gt; rs1,
+            rs2 =&gt; rs2,
+            rd =&gt; rd,
+            WriteData =&gt; WriteData,
+            ReadData1 =&gt; ReadData1,
+            ReadData2 =&gt; ReadData2
+        );
+
+    -- Reloj de 20 ns
+    clock_process: process
+    begin
+        while not sim_done loop
+            clk &lt;= '0';
+            wait for 10 ns;
+            clk &lt;= '1';
+            wait for 10 ns;
+        end loop;
+        wait;
+    end process;
+
+    stimulus: process
+    begin
+
+        -- Prueba 1: estado inicial
+        wait for 2 ns;
+        rs1 &lt;= "00001";
+        rs2 &lt;= "00010";
+        wait for 1 ns;
+
+        assert ReadData1 = x"00000000"
+           and ReadData2 = x"00000000"
+            report "Error: estado inicial"
+            severity failure;
+
+        -- Prueba 2: escribir 5 en x1
+        rd &lt;= "00001";
+        WriteData &lt;= x"00000005";
+        RegWrite &lt;= '1';
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        RegWrite &lt;= '0';
+
+        assert ReadData1 = x"00000005"
+            report "Error: escritura en x1"
+            severity failure;
+
+        -- Prueba 3: escribir 7 en x2
+        wait until falling_edge(clk);
+        rd &lt;= "00010";
+        WriteData &lt;= x"00000007";
+        RegWrite &lt;= '1';
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        RegWrite &lt;= '0';
+
+        assert ReadData2 = x"00000007"
+            report "Error: escritura en x2"
+            severity failure;
+
+        -- Prueba 4: leer dos registros
+        assert ReadData1 = x"00000005"
+           and ReadData2 = x"00000007"
+            report "Error: lectura simultanea"
+            severity failure;
+
+        -- Prueba 5: proteger x0
+        wait until falling_edge(clk);
+        rd &lt;= "00000";
+        WriteData &lt;= x"FFFFFFFF";
+        RegWrite &lt;= '1';
+        rs1 &lt;= "00000";
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        RegWrite &lt;= '0';
+
+        assert ReadData1 = x"00000000"
+            report "Error: x0 fue modificado"
+            severity failure;
+
+        -- Prueba 6: escritura deshabilitada
+        wait until falling_edge(clk);
+        rd &lt;= "00001";
+        WriteData &lt;= x"00000063";
+        RegWrite &lt;= '0';
+        rs1 &lt;= "00001";
+        wait until rising_edge(clk);
+        wait for 1 ns;
+
+        assert ReadData1 = x"00000005"
+            report "Error: escritura sin habilitacion"
+            severity failure;
+
+        -- Prueba 7: registro x31
+        wait until falling_edge(clk);
+        rd &lt;= "11111";
+        rs2 &lt;= "11111";
+        WriteData &lt;= x"12345678";
+        RegWrite &lt;= '1';
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        RegWrite &lt;= '0';
+
+        assert ReadData2 = x"12345678"
+            report "Error: registro x31"
+            severity failure;
+
+        -- Prueba 8: reset sincrono
+        wait until falling_edge(clk);
+        reset &lt;= '1';
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        reset &lt;= '0';
+
+        assert ReadData1 = x"00000000"
+           and ReadData2 = x"00000000"
+            report "Error: reset"
+            severity failure;
+
+        report "RU: las 8 pruebas finalizaron correctamente"
+            severity note;
+
+        sim_done &lt;= true;
+        wait;
+    end process;
+
+end architecture testbench;
+
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-7"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 7 de 16</span></div><h2 class="page-title">IU · Unidad de inmediatos</h2><button class="rv-launch" data-lab="7">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Reconstruye y extiende inmediatos de los formatos I, S, B, U y J.</p><p><strong>Interfaz conceptual:</strong> Instruction, ImmSrc → ImmExt</p><p>B y J reconstruyen desplazamientos con bit inferior cero.</p></div><div class="rv-panel lab" id="lab7"><h3>Laboratorio · extracción de inmediato</h3><p class="hint">Prueba FFF00093 con I para ver la extensión de signo de −1.</p><div class="fields"><label>Instr (hex)<input id="iword" type="text" value="FFF00093"/></label><label>ImmSrc<select id="ifmt"><option>I</option><option>S</option><option>B</option><option>U</option><option>J</option></select></label></div><div class="route"></div><output></output></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación IU" class="zoom" src="imagenes/IU_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity IU is
+    port (
+        Instr  : in  std_logic_vector(31 downto 0);
+        ImmSrc : in  std_logic_vector(2 downto 0);
+        ImmExt : out std_logic_vector(31 downto 0)
+    );
+end entity IU;
+
+architecture Behavioral of IU is
+begin
+
+    process(Instr, ImmSrc)
+        variable imm12 : std_logic_vector(11 downto 0);
+        variable imm13 : std_logic_vector(12 downto 0);
+        variable imm21 : std_logic_vector(20 downto 0);
+    begin
+        imm12 := (others =&gt; '0');
+        imm13 := (others =&gt; '0');
+        imm21 := (others =&gt; '0');
+        ImmExt &lt;= (others =&gt; '0');
+
+        case ImmSrc is
+
+            -- Formato I: ADDI, LW, etc.
+            when "000" =&gt;
+                imm12 := Instr(31 downto 20);
+                ImmExt &lt;= std_logic_vector(
+                    resize(signed(imm12), 32));
+
+            -- Formato S: SB, SH, SW
+            when "001" =&gt;
+                imm12 := Instr(31 downto 25) &amp;
+                         Instr(11 downto 7);
+                ImmExt &lt;= std_logic_vector(
+                    resize(signed(imm12), 32));
+
+            -- Formato B: BEQ, BNE, etc.
+            when "010" =&gt;
+                imm13 := Instr(31) &amp;
+                         Instr(7) &amp;
+                         Instr(30 downto 25) &amp;
+                         Instr(11 downto 8) &amp; '0';
+                ImmExt &lt;= std_logic_vector(
+                    resize(signed(imm13), 32));
+
+            -- Formato U: LUI
+            when "011" =&gt;
+                ImmExt &lt;= Instr(31 downto 12) &amp;
+                          x"000";
+
+            -- Formato J: JAL
+            when "100" =&gt;
+                imm21 := Instr(31) &amp;
+                         Instr(19 downto 12) &amp;
+                         Instr(20) &amp;
+                         Instr(30 downto 21) &amp; '0';
+                ImmExt &lt;= std_logic_vector(
+                    resize(signed(imm21), 32));
+
+            -- Codigo de formato no reconocido
+            when others =&gt;
+                ImmExt &lt;= (others =&gt; '0');
+
+        end case;
+    end process;
+
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity IU_tb is
+end entity IU_tb;
+
+architecture testbench of IU_tb is
+
+    signal Instr : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal ImmSrc : std_logic_vector(2 downto 0)
+        := (others =&gt; '0');
+    signal ImmExt : std_logic_vector(31 downto 0);
+
+begin
+
+    uut: entity work.IU
+        port map (
+            Instr  =&gt; Instr,
+            ImmSrc =&gt; ImmSrc,
+            ImmExt =&gt; ImmExt
+        );
+
+    stimulus: process
+    begin
+
+        -- Prueba 1: I positivo, ADDI x1,x0,5
+        Instr &lt;= x"00500093";
+        ImmSrc &lt;= "000";
+        wait for 10 ns;
+
+        assert ImmExt = x"00000005"
+            report "Error: I positivo"
+            severity failure;
+
+        -- Prueba 2: I negativo (-1)
+        Instr &lt;= x"FFF00093";
+        ImmSrc &lt;= "000";
+        wait for 10 ns;
+
+        assert ImmExt = x"FFFFFFFF"
+            report "Error: I negativo"
+            severity failure;
+
+        -- Prueba 3: S positivo, SW con offset 8
+        Instr &lt;= x"0020A423";
+        ImmSrc &lt;= "001";
+        wait for 10 ns;
+
+        assert ImmExt = x"00000008"
+            report "Error: S positivo"
+            severity failure;
+
+        -- Prueba 4: S negativo, offset -4
+        Instr &lt;= x"FE20AE23";
+        ImmSrc &lt;= "001";
+        wait for 10 ns;
+
+        assert ImmExt = x"FFFFFFFC"
+            report "Error: S negativo"
+            severity failure;
+
+        -- Prueba 5: B positivo, desplazamiento 8
+        Instr &lt;= x"00208463";
+        ImmSrc &lt;= "010";
+        wait for 10 ns;
+
+        assert ImmExt = x"00000008"
+            report "Error: B positivo"
+            severity failure;
+
+        -- Prueba 6: B negativo, desplazamiento -4
+        Instr &lt;= x"FE208EE3";
+        ImmSrc &lt;= "010";
+        wait for 10 ns;
+
+        assert ImmExt = x"FFFFFFFC"
+            report "Error: B negativo"
+            severity failure;
+
+        -- Prueba 7: U, LUI x1,0x12345
+        Instr &lt;= x"123450B7";
+        ImmSrc &lt;= "011";
+        wait for 10 ns;
+
+        assert ImmExt = x"12345000"
+            report "Error: formato U"
+            severity failure;
+
+        -- Prueba 8: J positivo, desplazamiento 8
+        Instr &lt;= x"008000EF";
+        ImmSrc &lt;= "100";
+        wait for 10 ns;
+
+        assert ImmExt = x"00000008"
+            report "Error: J positivo"
+            severity failure;
+
+        -- Prueba 9: J negativo, desplazamiento -4
+        Instr &lt;= x"FFDFF0EF";
+        ImmSrc &lt;= "100";
+        wait for 10 ns;
+
+        assert ImmExt = x"FFFFFFFC"
+            report "Error: J negativo"
+            severity failure;
+
+        -- Prueba 10: formato no reconocido
+        Instr &lt;= x"FFFFFFFF";
+        ImmSrc &lt;= "111";
+        wait for 10 ns;
+
+        assert ImmExt = x"00000000"
+            report "Error: formato desconocido"
+            severity failure;
+
+        report "IU: las 10 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+    end process;
+
+end architecture testbench;
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-8"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 8 de 16</span></div><h2 class="page-title">ALU · Unidad aritmético-lógica</h2><button class="rv-launch" data-lab="8">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Opera sobre dos operandos de 32 bits según ALUOp.</p><p><strong>Interfaz conceptual:</strong> A, B, ALUOp → ALUS</p><p>Suma, resta, lógica, desplazamientos y comparaciones.</p></div><div class="rv-panel"><h3>Laboratorio ALU</h3><div class="rv-controls"><label>A <input id="a" type="number" value="15"/></label><label>B <input id="b" type="number" value="5"/></label><select id="op"><option>ADD</option><option>SUB</option><option>AND</option><option>OR</option><option>XOR</option><option>SLL</option><option>SRL</option><option>SRA</option><option>SLT</option><option>SLTU</option></select></div><div class="rv-result" id="aluout"></div></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación ALU" class="zoom" src="imagenes/ALU_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity ALU is
+    port (
+        A     : in  std_logic_vector(31 downto 0);
+        B     : in  std_logic_vector(31 downto 0);
+        ALUop : in  std_logic_vector(3 downto 0);
+        ALUS  : out std_logic_vector(31 downto 0)
+    );
+end entity ALU;
+
+architecture Behavioral of ALU is
+
+    -- Cantidad de posiciones para desplazamientos
+    signal shamt : natural range 0 to 31;
+
+begin
+
+    -- Proceso auxiliar para obtener shamt
+    shamt_calc: process(B)
+    begin
+        if Is_X(B(4 downto 0)) then
+            shamt &lt;= 0;
+        else
+            shamt &lt;= to_integer(unsigned(B(4 downto 0)));
+        end if;
+    end process;
+
+    -- Proceso principal de la ALU
+    alu_proc: process(A, B, ALUop, shamt)
+    begin
+
+        -- Valor predeterminado
+        ALUS &lt;= (others =&gt; '0');
+
+        case ALUop is
+
+            -- Suma
+            when "0000" =&gt;
+                ALUS &lt;= std_logic_vector(
+                    unsigned(A) + unsigned(B));
+
+            -- Resta
+            when "1000" =&gt;
+                ALUS &lt;= std_logic_vector(
+                    unsigned(A) - unsigned(B));
+
+            -- AND
+            when "0111" =&gt;
+                ALUS &lt;= A and B;
+
+            -- OR
+            when "0110" =&gt;
+                ALUS &lt;= A or B;
+
+            -- XOR
+            when "0100" =&gt;
+                ALUS &lt;= A xor B;
+
+            -- Desplazamiento a la izquierda
+            when "0001" =&gt;
+                ALUS &lt;= std_logic_vector(
+                    shift_left(unsigned(A), shamt));
+
+            -- Desplazamiento logico a la derecha
+            when "0101" =&gt;
+                ALUS &lt;= std_logic_vector(
+                    shift_right(unsigned(A), shamt));
+
+            -- Desplazamiento aritmetico a la derecha
+            when "1101" =&gt;
+                ALUS &lt;= std_logic_vector(
+                    shift_right(signed(A), shamt));
+
+            -- Comparacion con signo
+            when "0010" =&gt;
+                if signed(A) &lt; signed(B) then
+                    ALUS &lt;= (0 =&gt; '1', others =&gt; '0');
+                else
+                    ALUS &lt;= (others =&gt; '0');
+                end if;
+
+            -- Comparacion sin signo
+            when "0011" =&gt;
+                if unsigned(A) &lt; unsigned(B) then
+                    ALUS &lt;= (0 =&gt; '1', others =&gt; '0');
+                else
+                    ALUS &lt;= (others =&gt; '0');
+                end if;
+
+            -- Operacion desconocida
+            when others =&gt;
+                ALUS &lt;= (others =&gt; '0');
+
+        end case;
+    end process;
+
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity ALU_tb is
+end entity ALU_tb;
+
+architecture testbench of ALU_tb is
+
+    signal A : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal B : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal ALUop : std_logic_vector(3 downto 0)
+        := (others =&gt; '0');
+    signal ALUS : std_logic_vector(31 downto 0);
+
+begin
+
+    uut: entity work.ALU
+        port map (
+            A =&gt; A,
+            B =&gt; B,
+            ALUop =&gt; ALUop,
+            ALUS =&gt; ALUS
+        );
+
+    stimulus: process
+    begin
+
+        -- Prueba 1: ADD 10 + 20 = 30
+        A &lt;= x"0000000A";
+        B &lt;= x"00000014";
+        ALUop &lt;= "0000";
+        wait for 10 ns;
+        assert ALUS = x"0000001E"
+            report "Error prueba 1: ADD"
+            severity failure;
+
+        -- Prueba 2: SUB 50 - 15 = 35
+        A &lt;= x"00000032";
+        B &lt;= x"0000000F";
+        ALUop &lt;= "1000";
+        wait for 10 ns;
+        assert ALUS = x"00000023"
+            report "Error prueba 2: SUB"
+            severity failure;
+
+        -- Prueba 3: AND
+        A &lt;= x"FF00FF00";
+        B &lt;= x"0F0F0F0F";
+        ALUop &lt;= "0111";
+        wait for 10 ns;
+        assert ALUS = x"0F000F00"
+            report "Error prueba 3: AND"
+            severity failure;
+
+        -- Prueba 4: OR
+        ALUop &lt;= "0110";
+        wait for 10 ns;
+        assert ALUS = x"FF0FFF0F"
+            report "Error prueba 4: OR"
+            severity failure;
+
+        -- Prueba 5: XOR
+        ALUop &lt;= "0100";
+        wait for 10 ns;
+        assert ALUS = x"F00FF00F"
+            report "Error prueba 5: XOR"
+            severity failure;
+
+        -- Prueba 6: SLL 1 &lt;&lt; 4 = 16
+        A &lt;= x"00000001";
+        B &lt;= x"00000004";
+        ALUop &lt;= "0001";
+        wait for 10 ns;
+        assert ALUS = x"00000010"
+            report "Error prueba 6: SLL"
+            severity failure;
+
+        -- Prueba 7: SRL 256 &gt;&gt; 3 = 32
+        A &lt;= x"00000100";
+        B &lt;= x"00000003";
+        ALUop &lt;= "0101";
+        wait for 10 ns;
+        assert ALUS = x"00000020"
+            report "Error prueba 7: SRL"
+            severity failure;
+
+        -- Prueba 8: SRA -128 &gt;&gt; 2 = -32
+        A &lt;= x"FFFFFF80";
+        B &lt;= x"00000002";
+        ALUop &lt;= "1101";
+        wait for 10 ns;
+        assert ALUS = x"FFFFFFE0"
+            report "Error prueba 8: SRA"
+            severity failure;
+
+        -- Prueba 9: SLT -5 &lt; 3
+        A &lt;= x"FFFFFFFB";
+        B &lt;= x"00000003";
+        ALUop &lt;= "0010";
+        wait for 10 ns;
+        assert ALUS = x"00000001"
+            report "Error prueba 9: SLT"
+            severity failure;
+
+        -- Prueba 10: SLTU 5 &lt; 10
+        A &lt;= x"00000005";
+        B &lt;= x"0000000A";
+        ALUop &lt;= "0011";
+        wait for 10 ns;
+        assert ALUS = x"00000001"
+            report "Error prueba 10: SLTU"
+            severity failure;
+
+        -- Prueba 11: SLT 3 &lt; -5 es falso
+        A &lt;= x"00000003";
+        B &lt;= x"FFFFFFFB";
+        ALUop &lt;= "0010";
+        wait for 10 ns;
+        assert ALUS = x"00000000"
+            report "Error prueba 11: SLT falso"
+            severity failure;
+
+        -- Prueba 12: SLTU 10 &lt; 5 es falso
+        A &lt;= x"0000000A";
+        B &lt;= x"00000005";
+        ALUop &lt;= "0011";
+        wait for 10 ns;
+        assert ALUS = x"00000000"
+            report "Error prueba 12: SLTU falso"
+            severity failure;
+
+        -- Prueba 13: SLT -1 &lt; 1
+        A &lt;= x"FFFFFFFF";
+        B &lt;= x"00000001";
+        ALUop &lt;= "0010";
+        wait for 10 ns;
+        assert ALUS = x"00000001"
+            report "Error prueba 13: SLT con signo"
+            severity failure;
+
+        -- Prueba 14: SLTU 0xFFFFFFFF &lt; 1
+        -- Es falso al comparar sin signo
+        ALUop &lt;= "0011";
+        wait for 10 ns;
+        assert ALUS = x"00000000"
+            report "Error prueba 14: SLTU sin signo"
+            severity failure;
+
+        -- Prueba 15: operacion desconocida
+        ALUop &lt;= "1111";
+        wait for 10 ns;
+        assert ALUS = x"00000000"
+            report "Error prueba 15: operacion desconocida"
+            severity failure;
+
+        report "ALU: las 15 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+    end process;
+
+end architecture testbench;
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-9"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 9 de 16</span></div><h2 class="page-title">BU · Unidad de saltos</h2><button class="rv-launch" data-lab="9">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Compara los registros según BrOp y determina si se selecciona el destino de salto.</p><p><strong>Interfaz conceptual:</strong> RS1, RS2, BrOp → NextPCSrc</p><p>BEQ toma el salto si los operandos son iguales; JAL es incondicional.</p></div><div class="rv-panel lab" id="lab9"><h3>Laboratorio · condiciones de salto</h3><p class="hint">Cambia las entradas y observa las salidas.</p><div class="fields"><label>A<input id="ba" type="number" value="20"/></label><label>B<input id="bb" type="number" value="20"/></label><label>BrOp<select id="bop"><option>BEQ</option><option>BNE</option><option>BLT</option><option>BGE</option><option>BLTU</option><option>BGEU</option><option>JAL</option><option>Secuencial</option></select></label></div><div class="route"></div><output></output></div><div class="rv-panel" style="display:none"><h3>Comparación BEQ</h3><div class="rv-controls"><label>rs1 <input id="r1" type="number" value="20"/></label><label>rs2 <input id="r2" type="number" value="20"/></label></div><div class="rv-result" id="buout"></div></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación BU" class="zoom" src="imagenes/BU_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity BU is
+    port (
+        A         : in  std_logic_vector(31 downto 0);
+        B         : in  std_logic_vector(31 downto 0);
+        BrOp      : in  std_logic_vector(4 downto 0);
+        NextPCSrc : out std_logic
+    );
+end entity BU;
+
+architecture Behavioral of BU is
+begin
+    process(A, B, BrOp)
+    begin
+        case BrOp is
+            -- Ejecucion secuencial
+            when "00000" =&gt;
+                NextPCSrc &lt;= '0';
+
+            -- JAL: salto incondicional
+            when "11111" =&gt;
+                NextPCSrc &lt;= '1';
+
+            -- BEQ: iguales
+            when "01000" =&gt;
+                if A = B then
+                    NextPCSrc &lt;= '1';
+                else
+                    NextPCSrc &lt;= '0';
+                end if;
+
+            -- BNE: diferentes
+            when "01001" =&gt;
+                if A /= B then
+                    NextPCSrc &lt;= '1';
+                else
+                    NextPCSrc &lt;= '0';
+                end if;
+
+            -- BLT: menor con signo
+            when "01100" =&gt;
+                if signed(A) &lt; signed(B) then
+                    NextPCSrc &lt;= '1';
+                else
+                    NextPCSrc &lt;= '0';
+                end if;
+
+            -- BGE: mayor o igual con signo
+            when "01101" =&gt;
+                if signed(A) &gt;= signed(B) then
+                    NextPCSrc &lt;= '1';
+                else
+                    NextPCSrc &lt;= '0';
+                end if;
+
+            -- BLTU: menor sin signo
+            when "01110" =&gt;
+                if unsigned(A) &lt; unsigned(B) then
+                    NextPCSrc &lt;= '1';
+                else
+                    NextPCSrc &lt;= '0';
+                end if;
+
+            -- BGEU: mayor o igual sin signo
+            when "01111" =&gt;
+                if unsigned(A) &gt;= unsigned(B) then
+                    NextPCSrc &lt;= '1';
+                else
+                    NextPCSrc &lt;= '0';
+                end if;
+
+            -- Operacion no reconocida
+            when others =&gt;
+                NextPCSrc &lt;= '0';
+        end case;
+    end process;
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity BU_tb is
+end entity BU_tb;
+
+architecture testbench of BU_tb is
+    signal A : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal B : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+    signal BrOp : std_logic_vector(4 downto 0)
+        := (others =&gt; '0');
+    signal NextPCSrc : std_logic;
+
+begin
+    uut: entity work.BU
+        port map (
+            A =&gt; A,
+            B =&gt; B,
+            BrOp =&gt; BrOp,
+            NextPCSrc =&gt; NextPCSrc
+        );
+
+    stim_proc: process
+        procedure probar(
+            constant num : in integer;
+            constant valor_a : in integer;
+            constant valor_b : in integer;
+            constant operacion : in std_logic_vector(4 downto 0);
+            constant esperado : in std_logic
+        ) is
+        begin
+            A &lt;= std_logic_vector(to_signed(valor_a, 32));
+            B &lt;= std_logic_vector(to_signed(valor_b, 32));
+            BrOp &lt;= operacion;
+
+            wait for 10 ns;
+
+            assert NextPCSrc = esperado
+                report "Error en prueba " &amp; integer'image(num)
+                severity failure;
+        end procedure;
+
+    begin
+        -- Prueba 1: secuencial
+        probar(1, 10, 10, "00000", '0');
+
+        -- Prueba 2: JAL
+        probar(2, 0, 0, "11111", '1');
+
+        -- Prueba 3: BEQ verdadero
+        probar(3, 42, 42, "01000", '1');
+
+        -- Prueba 4: BEQ falso
+        probar(4, 42, 43, "01000", '0');
+
+        -- Prueba 5: BNE verdadero
+        probar(5, 10, 20, "01001", '1');
+
+        -- Prueba 6: BNE falso
+        probar(6, 10, 10, "01001", '0');
+
+        -- Prueba 7: BLT con signo verdadero
+        probar(7, -10, 5, "01100", '1');
+
+        -- Prueba 8: BLT con signo falso
+        probar(8, 10, -5, "01100", '0');
+
+        -- Prueba 9: BGE con signo verdadero
+        probar(9, 5, -10, "01101", '1');
+
+        -- Prueba 10: BGE con igualdad
+        probar(10, 5, 5, "01101", '1');
+
+        -- Prueba 11: BGE falso
+        probar(11, -10, 5, "01101", '0');
+
+        -- Prueba 12: BLTU verdadero
+        probar(12, 5, 100, "01110", '1');
+
+        -- Prueba 13: BLTU falso
+        probar(13, -1, 1, "01110", '0');
+
+        -- Prueba 14: BGEU verdadero
+        probar(14, 100, 5, "01111", '1');
+
+        -- Prueba 15: BGEU falso
+        probar(15, 5, 100, "01111", '0');
+
+        -- Prueba 16: codigo desconocido
+        probar(16, 0, 0, "10101", '0');
+
+        report "BU: las 16 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+    end process;
+end architecture testbench;
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-10"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 10 de 16</span></div><h2 class="page-title">DM · Memoria de datos</h2><button class="rv-launch" data-lab="10">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Realiza lecturas y escrituras según DMCtrl y DMWr.</p><p><strong>Interfaz conceptual:</strong> Address, WriteData, DMCtrl, DMWr → ReadData</p><p>SW escribe una palabra; LW recupera la palabra.</p></div><div class="rv-panel lab" id="lab10"><h3>Laboratorio · memoria de datos</h3><p class="hint">Escribe y luego lee la misma dirección. Los bytes se conservan entre accesos; DM no tiene entrada de reloj.</p><div class="fields"><label>Address (0–252)<input id="ma" type="number" value="4"/></label><label>DataWr<input id="mv" type="number" value="20"/></label><label>Operación<select id="mop"><option>SW</option><option>LW</option><option>SB</option><option>LB</option><option>LBU</option><option>SH</option><option>LH</option><option>LHU</option></select></label></div><button id="mexec">Aplicar acceso</button><button id="minit">Vaciar memoria</button><div class="route"></div><output></output></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación DM" class="zoom" src="imagenes/DM_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity DM is
+    port (
+        Address : in  std_logic_vector(31 downto 0);
+        DataWr  : in  std_logic_vector(31 downto 0);
+        DMWr    : in  std_logic;
+        DMCtrl  : in  std_logic_vector(2 downto 0);
+        DataRd  : out std_logic_vector(31 downto 0)
+    );
+end entity DM;
+
+architecture Behavioral of DM is
+
+    -- Memoria de 256 bytes
+    type mem_type is array (0 to 255)
+        of std_logic_vector(7 downto 0);
+
+    shared variable data_mem : mem_type :=
+        (others =&gt; (others =&gt; '0'));
+
+begin
+
+    mem_access: process(Address, DataWr, DMWr, DMCtrl)
+
+        variable addr_int : integer;
+        variable byte_val : std_logic_vector(7 downto 0);
+        variable half_val : std_logic_vector(15 downto 0);
+        variable word_val : std_logic_vector(31 downto 0);
+
+    begin
+
+        -- Proteccion contra direcciones indefinidas
+        if Is_X(Address(7 downto 0)) then
+            addr_int := 0;
+        else
+            addr_int := to_integer(
+                unsigned(Address(7 downto 0)));
+        end if;
+
+        -- Operaciones de escritura
+        if DMWr = '1' then
+
+            case DMCtrl is
+
+                -- SB: almacenar un byte
+                when "000" =&gt;
+                    data_mem(addr_int) :=
+                        DataWr(7 downto 0);
+
+                -- SH: almacenar media palabra
+                when "001" =&gt;
+                    data_mem(addr_int) :=
+                        DataWr(7 downto 0);
+                    data_mem(addr_int + 1) :=
+                        DataWr(15 downto 8);
+
+                -- SW: almacenar una palabra
+                when "010" =&gt;
+                    data_mem(addr_int) :=
+                        DataWr(7 downto 0);
+                    data_mem(addr_int + 1) :=
+                        DataWr(15 downto 8);
+                    data_mem(addr_int + 2) :=
+                        DataWr(23 downto 16);
+                    data_mem(addr_int + 3) :=
+                        DataWr(31 downto 24);
+
+                when others =&gt;
+                    null;
+
+            end case;
+
+        end if;
+
+        -- Valor por defecto
+        DataRd &lt;= (others =&gt; '0');
+
+        -- Operaciones de lectura
+        if DMWr = '0' then
+
+            case DMCtrl is
+
+                -- LB: byte con signo
+                when "000" =&gt;
+                    byte_val := data_mem(addr_int);
+                    DataRd &lt;= std_logic_vector(
+                        resize(signed(byte_val), 32));
+
+                -- LH: media palabra con signo
+                when "001" =&gt;
+                    half_val :=
+                        data_mem(addr_int + 1) &amp;
+                        data_mem(addr_int);
+
+                    DataRd &lt;= std_logic_vector(
+                        resize(signed(half_val), 32));
+
+                -- LW: palabra completa
+                when "010" =&gt;
+                    word_val :=
+                        data_mem(addr_int + 3) &amp;
+                        data_mem(addr_int + 2) &amp;
+                        data_mem(addr_int + 1) &amp;
+                        data_mem(addr_int);
+
+                    DataRd &lt;= word_val;
+
+                -- LBU: byte sin signo
+                when "100" =&gt;
+                    byte_val := data_mem(addr_int);
+                    DataRd &lt;= x"000000" &amp; byte_val;
+
+                -- LHU: media palabra sin signo
+                when "101" =&gt;
+                    half_val :=
+                        data_mem(addr_int + 1) &amp;
+                        data_mem(addr_int);
+
+                    DataRd &lt;= x"0000" &amp; half_val;
+
+                when others =&gt;
+                    DataRd &lt;= (others =&gt; '0');
+
+            end case;
+
+        end if;
+
+    end process;
+
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity DM_tb is
+end entity DM_tb;
+
+architecture testbench of DM_tb is
+
+    signal Address : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+
+    signal DataWr : std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+
+    signal DMWr : std_logic := '0';
+
+    signal DMCtrl : std_logic_vector(2 downto 0)
+        := "000";
+
+    signal DataRd : std_logic_vector(31 downto 0);
+
+begin
+
+    uut: entity work.DM
+        port map (
+            Address =&gt; Address,
+            DataWr  =&gt; DataWr,
+            DMWr    =&gt; DMWr,
+            DMCtrl  =&gt; DMCtrl,
+            DataRd  =&gt; DataRd
+        );
+
+    stim_proc: process
+    begin
+
+        -- Prueba 1: SW y LW en direccion 0
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "010";
+        Address &lt;= x"00000000";
+        DataWr &lt;= x"DEADBEEF";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        wait for 10 ns;
+
+        assert DataRd = x"DEADBEEF"
+            report "Error prueba 1: SW/LW dir 0"
+            severity failure;
+
+        -- Prueba 2: SW y LW en direccion 4
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "010";
+        Address &lt;= x"00000004";
+        DataWr &lt;= x"12345678";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        wait for 10 ns;
+
+        assert DataRd = x"12345678"
+            report "Error prueba 2: SW/LW dir 4"
+            severity failure;
+
+        -- Prueba 3: SH y LH negativo
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "001";
+        Address &lt;= x"00000010";
+        DataWr &lt;= x"0000FF80";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        wait for 10 ns;
+
+        assert DataRd = x"FFFFFF80"
+            report "Error prueba 3: LH negativo"
+            severity failure;
+
+        -- Prueba 4: LHU sin signo
+        DMCtrl &lt;= "101";
+        wait for 10 ns;
+
+        assert DataRd = x"0000FF80"
+            report "Error prueba 4: LHU"
+            severity failure;
+
+        -- Prueba 5: SH y LH positivo
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "001";
+        Address &lt;= x"00000014";
+        DataWr &lt;= x"0000007F";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        wait for 10 ns;
+
+        assert DataRd = x"0000007F"
+            report "Error prueba 5: LH positivo"
+            severity failure;
+
+        -- Prueba 6: SB y LB negativo
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "000";
+        Address &lt;= x"00000020";
+        DataWr &lt;= x"00000080";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        wait for 10 ns;
+
+        assert DataRd = x"FFFFFF80"
+            report "Error prueba 6: LB negativo"
+            severity failure;
+
+        -- Prueba 7: LBU sin signo
+        DMCtrl &lt;= "100";
+        wait for 10 ns;
+
+        assert DataRd = x"00000080"
+            report "Error prueba 7: LBU"
+            severity failure;
+
+        -- Prueba 8: SB y LB positivo
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "000";
+        Address &lt;= x"00000021";
+        DataWr &lt;= x"0000007F";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        wait for 10 ns;
+
+        assert DataRd = x"0000007F"
+            report "Error prueba 8: LB positivo"
+            severity failure;
+
+        -- Prueba 9: LBU positivo
+        DMCtrl &lt;= "100";
+        wait for 10 ns;
+
+        assert DataRd = x"0000007F"
+            report "Error prueba 9: LBU positivo"
+            severity failure;
+
+        -- Prueba 10: Integridad de la memoria
+        DMWr &lt;= '0';
+        DMCtrl &lt;= "010";
+        Address &lt;= x"00000000";
+        wait for 10 ns;
+
+        assert DataRd = x"DEADBEEF"
+            report "Error prueba 10: Integridad"
+            severity failure;
+
+        -- Prueba 11: Sobrescritura de un byte
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "000";
+        Address &lt;= x"00000040";
+        DataWr &lt;= x"000000AA";
+        wait for 10 ns;
+
+        DataWr &lt;= x"000000BB";
+        wait for 10 ns;
+
+        DMWr &lt;= '0';
+        DMCtrl &lt;= "100";
+        wait for 10 ns;
+
+        assert DataRd = x"000000BB"
+            report "Error prueba 11: Sobrescritura"
+            severity failure;
+
+        -- Almacenar palabra para probar Little-Endian
+        DMWr &lt;= '1';
+        DMCtrl &lt;= "010";
+        Address &lt;= x"00000050";
+        DataWr &lt;= x"11223344";
+        wait for 10 ns;
+
+        -- Prueba 12: Primer byte
+        DMWr &lt;= '0';
+        DMCtrl &lt;= "100";
+        wait for 10 ns;
+
+        assert DataRd = x"00000044"
+            report "Error prueba 12: Byte 0"
+            severity failure;
+
+        -- Prueba 13: Segundo byte
+        Address &lt;= x"00000051";
+        wait for 10 ns;
+
+        assert DataRd = x"00000033"
+            report "Error prueba 13: Byte 1"
+            severity failure;
+
+        -- Prueba 14: Tercer byte
+        Address &lt;= x"00000052";
+        wait for 10 ns;
+
+        assert DataRd = x"00000022"
+            report "Error prueba 14: Byte 2"
+            severity failure;
+
+        -- Prueba 15: Cuarto byte
+        Address &lt;= x"00000053";
+        wait for 10 ns;
+
+        assert DataRd = x"00000011"
+            report "Error prueba 15: Byte 3"
+            severity failure;
+
+        report "DM: las 15 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+
+    end process;
+
+end architecture testbench;
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-11"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad II · Componentes</span><span>Página 11 de 16</span></div><h2 class="page-title">CU · Unidad de control</h2><button class="rv-launch" data-lab="11">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Funcionamiento</h3><p>Decodifica opcode, funct3 y funct7 para generar las señales de control.</p><p><strong>Interfaz conceptual:</strong> Opcode, Function3, Function7 → señales de control</p><p>Coordina operandos, escritura, memoria y saltos.</p></div><div class="rv-panel lab" id="lab11"><h3>Laboratorio · decodificador</h3><p class="hint">Cambia las entradas y observa las salidas.</p><div class="fields"><label>Opcode hex<select id="cop"><option>33</option><option>13</option><option>03</option><option>23</option><option>63</option><option>37</option><option>6F</option><option>00</option></select></label><label>Function3<select id="cf3"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>Function7 bit 5<select id="cf7"><option>0</option><option>1</option></select></label></div><div class="route"></div><output></output></div><div class="rv-panel"><h3>Evidencia y código</h3><img alt="Simulación CU" class="zoom" src="imagenes/CU_GTKWave.png"/><details><summary>Código VHDL original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity CU is
+    port (
+        Opcode      : in  std_logic_vector(6 downto 0);
+        Function3   : in  std_logic_vector(2 downto 0);
+        Function7   : in  std_logic_vector(6 downto 0);
+
+        ImmSrc      : out std_logic_vector(2 downto 0);
+        ALUASrc     : out std_logic;
+        ALUBSrc     : out std_logic;
+        RUWr        : out std_logic;
+        BrOp        : out std_logic_vector(4 downto 0);
+        ALUOp       : out std_logic_vector(3 downto 0);
+        DMWr        : out std_logic;
+        DMCtrl      : out std_logic_vector(2 downto 0);
+        RUDataWrSrc : out std_logic_vector(1 downto 0)
+    );
+end entity CU;
+
+architecture Behavioral of CU is
+begin
+
+    process(Opcode, Function3, Function7)
+    begin
+
+        -- Valores por defecto
+        ImmSrc      &lt;= "000";
+        ALUASrc     &lt;= '0';
+        ALUBSrc     &lt;= '0';
+        RUWr        &lt;= '0';
+        BrOp        &lt;= "00000";
+        ALUOp       &lt;= "0000";
+        DMWr        &lt;= '0';
+        DMCtrl      &lt;= "000";
+        RUDataWrSrc &lt;= "00";
+
+        case Opcode is
+
+            -- Tipo R: registro-registro
+            when "0110011" =&gt;
+                RUWr  &lt;= '1';
+                ALUOp &lt;= Function7(5) &amp; Function3;
+
+            -- Tipo I: registro-inmediato
+            when "0010011" =&gt;
+                ImmSrc  &lt;= "000";
+                ALUBSrc &lt;= '1';
+                RUWr    &lt;= '1';
+
+                if Function3 = "001" or
+                   Function3 = "101" then
+                    ALUOp &lt;= Function7(5) &amp; Function3;
+                else
+                    ALUOp &lt;= '0' &amp; Function3;
+                end if;
+
+            -- Load: LB, LH, LW, LBU, LHU
+            when "0000011" =&gt;
+                ImmSrc      &lt;= "000";
+                ALUBSrc     &lt;= '1';
+                RUWr        &lt;= '1';
+                ALUOp       &lt;= "0000";
+                DMCtrl      &lt;= Function3;
+                RUDataWrSrc &lt;= "01";
+
+            -- Store: SB, SH, SW
+            when "0100011" =&gt;
+                ImmSrc  &lt;= "001";
+                ALUBSrc &lt;= '1';
+                ALUOp   &lt;= "0000";
+                DMWr    &lt;= '1';
+                DMCtrl  &lt;= Function3;
+
+            -- Branch: saltos condicionales
+            when "1100011" =&gt;
+                ImmSrc  &lt;= "010";
+                ALUASrc &lt;= '1';
+                ALUBSrc &lt;= '1';
+                BrOp    &lt;= "01" &amp; Function3;
+                ALUOp   &lt;= "0000";
+
+            -- JAL: salto incondicional
+            when "1101111" =&gt;
+                ImmSrc      &lt;= "100";
+                ALUASrc     &lt;= '1';
+                ALUBSrc     &lt;= '1';
+                RUWr        &lt;= '1';
+                BrOp        &lt;= "11111";
+                ALUOp       &lt;= "0000";
+                RUDataWrSrc &lt;= "10";
+
+            -- LUI: inmediato superior
+            when "0110111" =&gt;
+                ImmSrc      &lt;= "011";
+                ALUBSrc     &lt;= '1';
+                RUWr        &lt;= '1';
+                ALUOp       &lt;= "0000";
+                RUDataWrSrc &lt;= "00";
+
+            -- Opcode desconocido
+            when others =&gt;
+                null;
+
+        end case;
+
+    end process;
+
+end architecture Behavioral;
+</pre></details><details><summary>Banco de pruebas original</summary><pre>
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity CU_tb is
+end entity CU_tb;
+
+architecture testbench of CU_tb is
+
+    signal Opcode    : std_logic_vector(6 downto 0)
+        := (others =&gt; '0');
+    signal Function3 : std_logic_vector(2 downto 0)
+        := (others =&gt; '0');
+    signal Function7 : std_logic_vector(6 downto 0)
+        := (others =&gt; '0');
+
+    signal ImmSrc      : std_logic_vector(2 downto 0);
+    signal ALUASrc     : std_logic;
+    signal ALUBSrc     : std_logic;
+    signal RUWr        : std_logic;
+    signal BrOp        : std_logic_vector(4 downto 0);
+    signal ALUOp       : std_logic_vector(3 downto 0);
+    signal DMWr        : std_logic;
+    signal DMCtrl      : std_logic_vector(2 downto 0);
+    signal RUDataWrSrc : std_logic_vector(1 downto 0);
+
+begin
+
+    uut: entity work.CU
+        port map (
+            Opcode      =&gt; Opcode,
+            Function3   =&gt; Function3,
+            Function7   =&gt; Function7,
+            ImmSrc      =&gt; ImmSrc,
+            ALUASrc     =&gt; ALUASrc,
+            ALUBSrc     =&gt; ALUBSrc,
+            RUWr        =&gt; RUWr,
+            BrOp        =&gt; BrOp,
+            ALUOp       =&gt; ALUOp,
+            DMWr        =&gt; DMWr,
+            DMCtrl      =&gt; DMCtrl,
+            RUDataWrSrc =&gt; RUDataWrSrc
+        );
+
+    stim_proc: process
+
+        procedure probar(
+            nombre  : string;
+            op      : std_logic_vector(6 downto 0);
+            f3      : std_logic_vector(2 downto 0);
+            f7      : std_logic_vector(6 downto 0);
+            alu     : std_logic_vector(3 downto 0);
+            imm     : std_logic_vector(2 downto 0) := "000";
+            srca    : std_logic := '0';
+            srcb    : std_logic := '0';
+            ruw     : std_logic := '0';
+            br      : std_logic_vector(4 downto 0) := "00000";
+            dmw     : std_logic := '0';
+            dmc     : std_logic_vector(2 downto 0) := "000";
+            wb      : std_logic_vector(1 downto 0) := "00"
+        ) is
+        begin
+
+            Opcode    &lt;= op;
+            Function3 &lt;= f3;
+            Function7 &lt;= f7;
+
+            wait for 10 ns;
+
+            assert ALUOp = alu
+                report nombre &amp; ": error ALUOp"
+                severity failure;
+
+            assert ImmSrc = imm
+                report nombre &amp; ": error ImmSrc"
+                severity failure;
+
+            assert ALUASrc = srca
+                report nombre &amp; ": error ALUASrc"
+                severity failure;
+
+            assert ALUBSrc = srcb
+                report nombre &amp; ": error ALUBSrc"
+                severity failure;
+
+            assert RUWr = ruw
+                report nombre &amp; ": error RUWr"
+                severity failure;
+
+            assert BrOp = br
+                report nombre &amp; ": error BrOp"
+                severity failure;
+
+            assert DMWr = dmw
+                report nombre &amp; ": error DMWr"
+                severity failure;
+
+            assert DMCtrl = dmc
+                report nombre &amp; ": error DMCtrl"
+                severity failure;
+
+            assert RUDataWrSrc = wb
+                report nombre &amp; ": error RUDataWrSrc"
+                severity failure;
+
+        end procedure;
+
+    begin
+
+        -- ==========================================
+        -- TIPO R: 10 pruebas
+        -- ==========================================
+
+        probar("ADD", "0110011", "000",
+               "0000000", "0000", ruw =&gt; '1');
+
+        probar("SUB", "0110011", "000",
+               "0100000", "1000", ruw =&gt; '1');
+
+        probar("SLL", "0110011", "001",
+               "0000000", "0001", ruw =&gt; '1');
+
+        probar("SLT", "0110011", "010",
+               "0000000", "0010", ruw =&gt; '1');
+
+        probar("SLTU", "0110011", "011",
+               "0000000", "0011", ruw =&gt; '1');
+
+        probar("XOR", "0110011", "100",
+               "0000000", "0100", ruw =&gt; '1');
+
+        probar("SRL", "0110011", "101",
+               "0000000", "0101", ruw =&gt; '1');
+
+        probar("SRA", "0110011", "101",
+               "0100000", "1101", ruw =&gt; '1');
+
+        probar("OR", "0110011", "110",
+               "0000000", "0110", ruw =&gt; '1');
+
+        probar("AND", "0110011", "111",
+               "0000000", "0111", ruw =&gt; '1');
+
+        -- ==========================================
+        -- TIPO I: 10 pruebas
+        -- ==========================================
+
+        probar("ADDI positivo", "0010011", "000",
+               "0000000", "0000",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("ADDI negativo", "0010011", "000",
+               "1111111", "0000",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("SLLI", "0010011", "001",
+               "0000000", "0001",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("SLTI", "0010011", "010",
+               "1111111", "0010",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("SLTIU", "0010011", "011",
+               "1111111", "0011",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("XORI", "0010011", "100",
+               "1111111", "0100",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("SRLI", "0010011", "101",
+               "0000000", "0101",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("SRAI", "0010011", "101",
+               "0100000", "1101",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("ORI", "0010011", "110",
+               "1111111", "0110",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        probar("ANDI", "0010011", "111",
+               "1111111", "0111",
+               srcb =&gt; '1', ruw =&gt; '1');
+
+        -- ==========================================
+        -- LOAD: 5 pruebas
+        -- ==========================================
+
+        probar("LB", "0000011", "000",
+               "0000000", "0000",
+               srcb =&gt; '1', ruw =&gt; '1',
+               dmc =&gt; "000", wb =&gt; "01");
+
+        probar("LH", "0000011", "001",
+               "0000000", "0000",
+               srcb =&gt; '1', ruw =&gt; '1',
+               dmc =&gt; "001", wb =&gt; "01");
+
+        probar("LW", "0000011", "010",
+               "0000000", "0000",
+               srcb =&gt; '1', ruw =&gt; '1',
+               dmc =&gt; "010", wb =&gt; "01");
+
+        probar("LBU", "0000011", "100",
+               "0000000", "0000",
+               srcb =&gt; '1', ruw =&gt; '1',
+               dmc =&gt; "100", wb =&gt; "01");
+
+        probar("LHU", "0000011", "101",
+               "0000000", "0000",
+               srcb =&gt; '1', ruw =&gt; '1',
+               dmc =&gt; "101", wb =&gt; "01");
+
+        -- ==========================================
+        -- STORE: 3 pruebas
+        -- ==========================================
+
+        probar("SB", "0100011", "000",
+               "0000000", "0000",
+               imm =&gt; "001", srcb =&gt; '1',
+               dmw =&gt; '1', dmc =&gt; "000");
+
+        probar("SH", "0100011", "001",
+               "0000000", "0000",
+               imm =&gt; "001", srcb =&gt; '1',
+               dmw =&gt; '1', dmc =&gt; "001");
+
+        probar("SW", "0100011", "010",
+               "0000000", "0000",
+               imm =&gt; "001", srcb =&gt; '1',
+               dmw =&gt; '1', dmc =&gt; "010");
+
+        -- ==========================================
+        -- BRANCH: 6 pruebas
+        -- ==========================================
+
+        probar("BEQ", "1100011", "000",
+               "0000000", "0000",
+               imm =&gt; "010", srca =&gt; '1',
+               srcb =&gt; '1', br =&gt; "01000");
+
+        probar("BNE", "1100011", "001",
+               "0000000", "0000",
+               imm =&gt; "010", srca =&gt; '1',
+               srcb =&gt; '1', br =&gt; "01001");
+
+        probar("BLT", "1100011", "100",
+               "0000000", "0000",
+               imm =&gt; "010", srca =&gt; '1',
+               srcb =&gt; '1', br =&gt; "01100");
+
+        probar("BGE", "1100011", "101",
+               "0000000", "0000",
+               imm =&gt; "010", srca =&gt; '1',
+               srcb =&gt; '1', br =&gt; "01101");
+
+        probar("BLTU", "1100011", "110",
+               "0000000", "0000",
+               imm =&gt; "010", srca =&gt; '1',
+               srcb =&gt; '1', br =&gt; "01110");
+
+        probar("BGEU", "1100011", "111",
+               "0000000", "0000",
+               imm =&gt; "010", srca =&gt; '1',
+               srcb =&gt; '1', br =&gt; "01111");
+
+        -- ==========================================
+        -- JAL, LUI y opcode desconocido
+        -- ==========================================
+
+        probar("JAL", "1101111", "000",
+               "0000000", "0000",
+               imm =&gt; "100", srca =&gt; '1',
+               srcb =&gt; '1', ruw =&gt; '1',
+               br =&gt; "11111", wb =&gt; "10");
+
+        probar("LUI", "0110111", "111",
+               "1111111", "0000",
+               imm =&gt; "011", srcb =&gt; '1',
+               ruw =&gt; '1');
+
+        probar("Opcode desconocido", "1111111", "111",
+               "1111111", "0000");
+
+        report "CU: las 37 pruebas finalizaron correctamente"
+            severity note;
+
+        wait;
+
+    end process;
+
+end architecture testbench;
+</pre></details></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-12"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad III · Procesador integrado</span><span>Página 12 de 16</span></div><h2 class="page-title">Integración y control</h2><button class="rv-launch" data-lab="12">Abrir laboratorio ampliado ↗</button><div class="rv-panel"><h3>Selección de operandos y escritura</h3><p>ALUASrc selecciona registro o PC; ALUBSrc selecciona registro o inmediato. LUI fuerza el operando A a cero. RUDataWrSrc selecciona ALU (00), memoria (01) o PC+4 (10).</p><p>NextPCSrc selecciona el destino calculado o el avance secuencial.</p><details><summary>Integrador VHDL</summary><pre>library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity monociclo is
+    port (
+        clk       : in  std_logic;
+        reset     : in  std_logic;
+        dbg_pc    : out std_logic_vector(31 downto 0);
+        dbg_instr : out std_logic_vector(31 downto 0)
+    );
+end entity monociclo;
+
+architecture Structural of monociclo is
+
+    -- Contador de programa
+    signal PC_OUT, PC_TEMP :
+        std_logic_vector(31 downto 0);
+
+    -- Instruccion actual
+    signal INSTRUCTION :
+        std_logic_vector(31 downto 0)
+        := (others =&gt; '0');
+
+    -- Senales de control
+    signal IMM_SRC, DM_CTRL :
+        std_logic_vector(2 downto 0);
+
+    signal ALUASRC, ALUBSRC, RUWR, DM_WR :
+        std_logic;
+
+    signal BR_OP :
+        std_logic_vector(4 downto 0);
+
+    signal ALUOP :
+        std_logic_vector(3 downto 0);
+
+    signal RUDATA_WR_SRC :
+        std_logic_vector(1 downto 0);
+
+    -- Datos de los registros
+    signal RU_RS1, RU_RS2 :
+        std_logic_vector(31 downto 0);
+
+    -- Operandos y resultado de la ALU
+    signal INALUA, INALUB, ALURES :
+        std_logic_vector(31 downto 0);
+
+    -- Inmediato extendido
+    signal IMMEXT :
+        std_logic_vector(31 downto 0);
+
+    -- Lectura de memoria
+    signal DATA_RD :
+        std_logic_vector(31 downto 0);
+
+    -- Dato de escritura en registros
+    signal RU_DATA_WR :
+        std_logic_vector(31 downto 0);
+
+    -- Control del siguiente PC
+    signal NEXT_PC_SRC : std_logic;
+
+begin
+
+    -- 1. Multiplexor del PC
+    U_MuxPC : entity work.MuxPC
+        port map (
+            PC_4      =&gt; PC_OUT,
+            AluJump   =&gt; ALURES,
+            NextPCSrc =&gt; NEXT_PC_SRC,
+            NextPC    =&gt; PC_TEMP
+        );
+
+    -- 2. Contador de programa
+    U_PC : entity work.PC
+        port map (
+            clk    =&gt; clk,
+            reset  =&gt; reset,
+            PC_in  =&gt; PC_TEMP,
+            PC_out =&gt; PC_OUT
+        );
+
+    -- 3. Memoria de instrucciones
+    U_IM : entity work.IM
+        generic map (
+            INIT_FILE =&gt; "instructions.txt"
+        )
+        port map (
+            PC    =&gt; PC_OUT,
+            Instr =&gt; INSTRUCTION
+        );
+
+    -- 4. Unidad de control
+    U_CU : entity work.CU
+        port map (
+            Opcode      =&gt; INSTRUCTION(6 downto 0),
+            Function3   =&gt; INSTRUCTION(14 downto 12),
+            Function7   =&gt; INSTRUCTION(31 downto 25),
+            ImmSrc      =&gt; IMM_SRC,
+            ALUASrc     =&gt; ALUASRC,
+            ALUBSrc     =&gt; ALUBSRC,
+            RUWr        =&gt; RUWR,
+            BrOp        =&gt; BR_OP,
+            ALUOp       =&gt; ALUOP,
+            DMWr        =&gt; DM_WR,
+            DMCtrl      =&gt; DM_CTRL,
+            RUDataWrSrc =&gt; RUDATA_WR_SRC
+        );
+
+    -- 5. Unidad de registros
+    U_RU : entity work.RU
+        port map (
+            clk       =&gt; clk,
+            reset     =&gt; reset,
+            RegWrite  =&gt; RUWR,
+            rs1       =&gt; INSTRUCTION(19 downto 15),
+            rs2       =&gt; INSTRUCTION(24 downto 20),
+            rd        =&gt; INSTRUCTION(11 downto 7),
+            WriteData =&gt; RU_DATA_WR,
+            ReadData1 =&gt; RU_RS1,
+            ReadData2 =&gt; RU_RS2
+        );
+
+    -- 6. Unidad de inmediatos
+    U_IU : entity work.IU
+        port map (
+            Instr  =&gt; INSTRUCTION,
+            ImmSrc =&gt; IMM_SRC,
+            ImmExt =&gt; IMMEXT
+        );
+
+    -- 7. Unidad aritmetico-logica
+    U_ALU : entity work.ALU
+        port map (
+            A     =&gt; INALUA,
+            B     =&gt; INALUB,
+            ALUop =&gt; ALUOP,
+            ALUS  =&gt; ALURES
+        );
+
+    -- 8. Unidad de saltos
+    U_BU : entity work.BU
+        port map (
+            A         =&gt; RU_RS1,
+            B         =&gt; RU_RS2,
+            BrOp      =&gt; BR_OP,
+            NextPCSrc =&gt; NEXT_PC_SRC
+        );
+
+    -- 9. Memoria de datos
+    U_DM : entity work.DM
+        port map (
+            Address =&gt; ALURES,
+            DataWr  =&gt; RU_RS2,
+            DMWr    =&gt; DM_WR,
+            DMCtrl  =&gt; DM_CTRL,
+            DataRd  =&gt; DATA_RD
+        );
+
+    -- Multiplexor del operando A
+    process(all)
+    begin
+        -- LUI: cargar inmediato superior
+        if INSTRUCTION(6 downto 0) = "0110111" then
+            INALUA &lt;= (others =&gt; '0');
+
+        elsif ALUASRC = '1' then
+            INALUA &lt;= PC_OUT;
+
+        else
+            INALUA &lt;= RU_RS1;
+        end if;
+    end process;
+
+    -- Multiplexor del operando B
+    INALUB &lt;= IMMEXT when ALUBSRC = '1'
+              else RU_RS2;
+
+    -- Multiplexor de Write-back
+    process(all)
+    begin
+        case RUDATA_WR_SRC is
+
+            when "00" =&gt;
+                RU_DATA_WR &lt;= ALURES;
+
+            when "01" =&gt;
+                RU_DATA_WR &lt;= DATA_RD;
+
+            when "10" =&gt;
+                RU_DATA_WR &lt;=
+                    std_logic_vector(unsigned(PC_OUT) + 4);
+
+            when others =&gt;
+                RU_DATA_WR &lt;= (others =&gt; '0');
+
+        end case;
+    end process;
+
+    -- Puertos de depuracion
+    dbg_pc    &lt;= PC_OUT;
+    dbg_instr &lt;= INSTRUCTION;
+
+end architecture Structural;
+</pre></details></div><div class="rv-panel lab" id="lab12"><h3>Laboratorio · monociclo configurable</h3><p class="hint">Cambia operandos o una señal de control. Compara el resultado normal con el alterado y ejecuta un ciclo para actualizar el estado didáctico.</p><div class="fields"><label>Instrucción<select id="xop"><option>ADD</option><option>SUB</option><option>ADDI</option><option>AND</option><option>OR</option><option>XOR</option><option>SLLI</option><option>SW</option><option>LW</option><option>BEQ</option><option>BNE</option><option>JAL</option><option>LUI</option></select></label><label>rs1 / base<input id="xa" type="number" value="15"/></label><label>rs2 / dato<input id="xb" type="number" value="5"/></label><label>Inmediato<input id="xi" type="number" value="4"/></label><label>PC (decimal)<input id="xp" type="number" value="8"/></label><label>rd (0–31)<input id="xd" type="number" value="3"/></label><label>Alterar señal<select id="fault"><option>Normal</option><option>Invertir ALUBSrc</option><option>Desactivar RUWr</option><option>Invertir NextPCSrc</option><option>Forzar WB=ALU</option><option>Desactivar DMWr</option></select></label></div><button id="xedge">↑ Ejecutar ciclo</button><button id="xreset">Reiniciar estado</button><div class="route"></div><output></output></div><div class="rv-panel"><h3>Control por familia</h3><table><tr><th>Tipo</th><th>Opcode hex</th><th>RUWr</th><th>DMWr</th><th>WB</th></tr><tr><td>R</td><td>33</td><td>1</td><td>0</td><td>00</td></tr><tr><td>I</td><td>13</td><td>1</td><td>0</td><td>00</td></tr><tr><td>LW</td><td>03</td><td>1</td><td>0</td><td>01</td></tr><tr><td>SW</td><td>23</td><td>0</td><td>1</td><td>—</td></tr><tr><td>B</td><td>63</td><td>0</td><td>0</td><td>—</td></tr><tr><td>LUI</td><td>37</td><td>1</td><td>0</td><td>00</td></tr><tr><td>JAL</td><td>6F</td><td>1</td><td>0</td><td>10</td></tr></table></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-13"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad III · RV32I</span><span>Página 13 de 16</span></div><h2 class="page-title">Programa de validación</h2><div class="rv-panel"><h3>Instrucciones ejecutadas</h3><table><thead><tr><th>PC hex</th><th>Instrucción</th><th>Resultado</th></tr></thead><tbody><tr><td>00</td><td><code>ADDI x1,x0,15</code></td><td>x1 = 15</td></tr><tr><td>04</td><td><code>ADDI x2,x0,5</code></td><td>x2 = 5</td></tr><tr><td>08</td><td><code>ADD x3,x1,x2</code></td><td>x3 = 20</td></tr><tr><td>0C</td><td><code>SUB x4,x1,x2</code></td><td>x4 = 10</td></tr><tr><td>10</td><td><code>AND x5,x1,x2</code></td><td>x5 = 5</td></tr><tr><td>14</td><td><code>OR x6,x1,x2</code></td><td>x6 = 15</td></tr><tr><td>18</td><td><code>XOR x7,x1,x2</code></td><td>x7 = 10</td></tr><tr><td>1C</td><td><code>SW x3,4(x0)</code></td><td>Mem[4] = 20</td></tr><tr><td>20</td><td><code>LW x8,4(x0)</code></td><td>x8 = 20</td></tr><tr><td>24</td><td><code>BEQ x3,x8,8</code></td><td>PC → 2C</td></tr><tr><td>2C</td><td><code>SLLI x10,x2,2</code></td><td>x10 = 20</td></tr><tr><td>30</td><td><code>JAL x11,8</code></td><td>PC → 38; x11 = 0x34</td></tr><tr><td>38</td><td><code>LUI x13,0xABCDE</code></td><td>x13 = 0xABCDE000</td></tr></tbody></table><p>BEQ omite 0x28; JAL omite 0x34. El relleno posterior contiene NOP.</p></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-14"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad III · Demostración</span><span>Página 14 de 16</span></div><h2 class="page-title">Ejecución paso a paso</h2><a class="rv-launch" href="laboratorio.html" target="_blank">Abrir laboratorio integral · traza real ↗</a><div class="rv-panel"><h3>Recorrido del programa fijo</h3><p>Modelo didáctico de los resultados esperados, no simulador VHDL en tiempo real.</p><div class="rv-controls"><button id="back">←</button><button id="step">Siguiente ciclo →</button><button id="restart">Reiniciar</button><button id="play">Reproducir</button></div><div class="rv-result" id="cycle"></div><div id="regs"></div></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-15"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad IV · Validación</span><span>Página 15 de 16</span></div><h2 class="page-title">Evidencias integradas</h2><a class="rv-launch" href="laboratorio.html" target="_blank">Abrir laboratorio integral · traza real ↗</a><div class="rv-panel"><h3>GTKWave · 800 ns</h3><img alt="Captura integrada anotada" class="zoom" src="imagenes/GTKWave_programa_propio_anotado.png"/><p>Verificar ALURES, DM_WR, DATA_RD, RU_DATA_WR y NEXT_PC_SRC. La evidencia corresponde al programa propio, no a todas las instrucciones posibles.</p></div><div class="rv-panel"><h3>Cinco casos clave</h3><table><tr><th>PC</th><th>Comprobación</th></tr><tr><td>08</td><td>ADD: ALURES = 14 hex</td></tr><tr><td>1C</td><td>SW: DM_WR = 1, dirección 4</td></tr><tr><td>20</td><td>LW: DATA_RD = 14 hex</td></tr><tr><td>24</td><td>BEQ: siguiente PC = 2C</td></tr><tr><td>30</td><td>JAL: siguiente PC = 38, WB = 34</td></tr></table></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section><section class="notebook-page" id="page-16"><div class="page-content-wrapper"><div class="page-header-banner"><span>Unidad IV · Cierre</span><span>Página 16 de 16</span></div><h2 class="page-title">Conclusiones y recursos</h2><div class="rv-panel"><h3>Resultados</h3><p>Se integraron los nueve módulos y se reprodujo la simulación desde una copia limpia en Linux. El programa de prueba verifica operaciones aritméticas, lógicas, memoria y saltos.</p><p>Limitaciones: validación del programa seleccionado, advertencias iniciales de GHDL y uso de -frelaxed para DM. No se realizó la prueba de ejecución en Windows.</p></div><div class="rv-panel"><h3>Material de sustentación</h3><p><a href="informe.pdf" target="_blank">Informe final de 15 páginas ↗</a></p><p><a href="diagrama.html" target="_blank">Diagrama interactivo ↗</a></p><p><a href="https://github.com/Daniel-munoz1/ProyectoFinal_Mora_Munoz" rel="noopener" target="_blank">Repositorio GitHub ↗</a></p></div><div class="page-bottom-note">Arquitectura de Computadores · UTP</div></div></section></div></div> <footer class="bottom-control-bar">
+<div class="nav-buttons-cluster">
+<button class="nav-btn" id="btnHome" title="Ir a la portada" type="button">Inicio</button>
+<button class="nav-btn" disabled="" id="btnPrev" title="Página anterior" type="button"><span aria-hidden="true">←</span><span class="wide-label"> Anterior</span></button>
+<select aria-label="Seleccionar página del cuaderno" class="page-indicator-select" id="pageSelector"><option value="0">Cubierta</option></select>
+<span class="page-position" id="pagePosition">Cubierta</span>
+<button class="nav-btn primary" id="btnNext" title="Abrir cuaderno" type="button">Abrir <span aria-hidden="true">→</span></button>
+<button class="nav-btn" id="btnEnd" title="Ir a la última página" type="button">Final</button>
+</div>
+</footer>
+</main>
+<dialog id="zoomDialog"><button id="closeZoom">Cerrar ×</button><img alt="Evidencia ampliada" id="zoomImg"/></dialog><script>const $=id=>document.getElementById(id);const titles=["Introducción", "Arquitectura monociclo", "PC · Contador de programa", "MuxPC · Selección del siguiente PC", "IM · Memoria de instrucciones", "RU · Unidad de registros", "IU · Unidad de inmediatos", "ALU · Unidad aritmético-lógica", "BU · Unidad de saltos", "DM · Memoria de datos", "CU · Unidad de control", "Integración y control", "Programa de validación", "Ejecución paso a paso", "Evidencias integradas", "Conclusiones y recursos"];let page=0;const wide=()=>innerWidth>=1024;function go(n){page=Math.max(0,Math.min(titles.length,n));if(wide()&&page)page=2*Math.floor((page-1)/2)+1;document.querySelectorAll('.notebook-page').forEach(e=>e.classList.remove('active','page-left','page-right','page-enter'));$('notebookStage').className='notebook-stage '+(page?'stage-open':'stage-closed');let ids=page?(wide()?[page,page+1]:[page]):[0];ids.forEach((v,i)=>{let e=$(v?'page-'+v:'page-cover');if(e){e.classList.add('active','page-enter');if(v)e.classList.add(i?'page-right':'page-left');}});$('pageSelector').value=page;$('pagePosition').textContent=page?(wide()?`${page}–${Math.min(page+1,titles.length)} / ${titles.length}`:`${page} / ${titles.length}`):'Cubierta';$('btnPrev').disabled=!page;$('btnNext').disabled=page>=titles.length||(wide()&&page+1>=titles.length);$('btnNext').textContent=page?'Siguiente →':'Abrir →';}titles.forEach((t,i)=>{$('pageSelector').add(new Option(`${i+1}. ${t}`,i+1));let b=document.createElement('button');b.textContent=`${i+1}. ${t}`;b.onclick=()=>go(i+1);$('toc').append(b)});$('pageSelector').onchange=e=>go(+e.target.value);$('btnHome').onclick=()=>go(0);$('btnEnd').onclick=()=>go(titles.length);$('btnNext').onclick=()=>go(page?page+(wide()?2:1):1);$('btnPrev').onclick=()=>go(page-(wide()?2:1));$('btnFullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();addEventListener('resize',()=>go(page));addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)||$('zoomDialog').open)return;if(e.key==='ArrowRight')$('btnNext').click();if(e.key==='ArrowLeft')$('btnPrev').click()});document.querySelectorAll('.zoom').forEach(e=>e.onclick=()=>{$('zoomImg').src=e.src;$('zoomDialog').showModal()});$('closeZoom').onclick=()=>$('zoomDialog').close();const hex=x=>(x>>>0).toString(16).toUpperCase().padStart(8,'0');function alu(){let a=Number($('a').value)|0,b=Number($('b').value)|0;let v={ADD:a+b,SUB:a-b,AND:a&b,OR:a|b,XOR:a^b,SLL:a<<(b&31),SRL:a>>>(b&31),SRA:a>>(b&31),SLT:+(a<b),SLTU:+((a>>>0)<(b>>>0))}[$('op').value];$('aluout').textContent=`Resultado: 0x${hex(v)} · decimal con signo: ${v|0}`;}function mux(){$('pcout').textContent='NextPC = 0x'+hex($('jump').checked?Number($('dest').value):Number($('pc').value)+4)}function bu(){$('buout').textContent='NextPCSrc = '+(Number($('r1').value)===Number($('r2').value)?'1 · salto tomado':'0 · avance secuencial')}['a','b','op'].forEach(id=>$(id).oninput=alu);['pc','dest','jump'].forEach(id=>$(id).oninput=mux);['r1','r2'].forEach(id=>$(id).oninput=bu);alu();mux();bu();const rows=[["00", "00F00093", "ADDI x1,x0,15", "x1 = 15", "0000000F"], ["04", "00500113", "ADDI x2,x0,5", "x2 = 5", "00000005"], ["08", "002081B3", "ADD x3,x1,x2", "x3 = 20", "00000014"], ["0C", "40208233", "SUB x4,x1,x2", "x4 = 10", "0000000A"], ["10", "0020F2B3", "AND x5,x1,x2", "x5 = 5", "00000005"], ["14", "0020E333", "OR x6,x1,x2", "x6 = 15", "0000000F"], ["18", "0020C3B3", "XOR x7,x1,x2", "x7 = 10", "0000000A"], ["1C", "00302223", "SW x3,4(x0)", "Mem[4] = 20", "00000004"], ["20", "00402403", "LW x8,4(x0)", "x8 = 20", "00000004"], ["24", "00818463", "BEQ x3,x8,8", "PC → 2C", "0000002C"], ["2C", "00211513", "SLLI x10,x2,2", "x10 = 20", "00000014"], ["30", "008005EF", "JAL x11,8", "PC → 38; x11 = 0x34", "00000038"], ["38", "ABCDE6B7", "LUI x13,0xABCDE", "x13 = 0xABCDE000", "ABCDE000"]];let c=0,timer=null;const writes=[[1,15],[2,5],[3,20],[4,10],[5,5],[6,15],[7,10],null,[8,20],null,[10,20],[11,52],[13,0xABCDE000]];function draw(){let r=rows[c],reg={0:0};for(let i=0;i<=c;i++)if(writes[i])reg[writes[i][0]]=writes[i][1];$('cycle').innerHTML=`<strong>Instrucción ${c+1} de ${rows.length}</strong><p>PC = 0x${r[0]} · IR = 0x${r[1]}</p><p>${r[2]}</p><p>ALURES = 0x${r[4]} · ${r[3]}</p><p>Siguiente PC = 0x${rows[c+1]?.[0]||'3C'}</p>`;$('regs').innerHTML='<h3>Estado esperado después de la instrucción</h3><table><tr><th>Registro</th><th>Hex</th></tr>'+Object.entries(reg).map(([k,v])=>`<tr><td>x${k}</td><td>${hex(v)}</td></tr>`).join('')+'</table><p>Memoria[4]: '+(c>=7?'00000014':'sin escritura del programa todavía')+'</p>';$('back').disabled=c===0;$('step').disabled=c===rows.length-1;}function stop(){clearInterval(timer);timer=null;$('play').textContent='Reproducir'}$('step').onclick=()=>{stop();c=Math.min(c+1,rows.length-1);draw()};$('back').onclick=()=>{stop();c=Math.max(c-1,0);draw()};$('restart').onclick=()=>{stop();c=0;draw()};$('play').onclick=()=>{if(timer){stop();return}if(c===rows.length-1)c=0;draw();$('play').textContent='Pausar';timer=setInterval(()=>{if(c===rows.length-1){stop();return}c++;draw()},1200)};draw();go(0);</script><script src="labs.js"></script><dialog id="labModal"><div class="labbar"><strong id="labTitle"></strong><button id="labClose">Volver al cuaderno ×</button></div><div id="labBody"></div></dialog><style>.rv-launch{display:inline-block;background:#174d7c;color:white!important;padding:10px 15px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;margin:8px 0;font-weight:700}#labModal{width:min(1100px,94vw);max-height:92vh;overflow:auto;background:#f8fbff;color:#17344c;border:1px solid #aac4dc;border-radius:14px;padding:24px}#labModal::backdrop{background:#091827bb}.labbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px}.labbar button{padding:10px}#labBody input,#labBody select,#labBody button{font-size:17px}#labBody output{font-size:18px;white-space:pre-wrap}#labBody .rv-panel{padding:22px}</style><script>let moved,anchor;document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{let n=+b.dataset.lab; moved=document.getElementById('lab'+n)||document.getElementById(n===4?'pcout':'aluout').closest('.rv-panel');anchor=document.createComment('lab');moved.before(anchor);document.getElementById('labBody').append(moved);document.getElementById('labTitle').textContent=titles[n-1]+' · Experimentación didáctica';document.getElementById('labModal').showModal()});document.getElementById('labClose').onclick=()=>document.getElementById('labModal').close();document.getElementById('labModal').onclose=()=>{if(anchor){anchor.replaceWith(moved);anchor=null}};</script></body></html>

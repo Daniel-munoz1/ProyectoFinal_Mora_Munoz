@@ -1,0 +1,3 @@
+CUADERNO RISC-V · V3
+Extraer toda la carpeta y abrir index.html en Firefox o Chrome. No requiere servidor ni conexión para los laboratorios. El enlace GitHub sí requiere internet.
+Las 16 páginas conservan la versión 2. Los botones ampliados abren los controles experimentales existentes. El laboratorio integral (páginas 2, 14 y 15) lee datos extraídos del VCD definitivo del equipo. El código VHDL se incluye para consulta, no se ejecuta en el navegador. Registros y memoria reconstruidos; las rutas resaltadas son interpretaciones didácticas. Los experimentos independientes no son pruebas GHDL. El modelo de memoria protege accesos fuera de rango.
